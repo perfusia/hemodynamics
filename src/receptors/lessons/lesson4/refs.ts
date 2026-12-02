@@ -54,6 +54,17 @@ export const R4 = {
     title: 'The alpha-2 adrenoceptor agonist dexmedetomidine converges on an endogenous sleep-promoting pathway to exert its sedative effects',
     container: 'Anesthesiology', volume: '98', issue: '2', pages: '428–436',
   },
+  logothetis1987: {
+    key: 'logothetis1987', kind: 'article',
+    authors: 'Logothetis, D. E., Kurachi, Y., Galper, J., Neer, E. J., & Clapham, D. E.', short: 'Logothetis et al.', year: '1987',
+    title: 'The βγ subunits of GTP-binding proteins activate the muscarinic K⁺ channel in heart',
+    container: 'Nature', volume: '325', issue: '6102', pages: '321–326', doi: '10.1038/325321a0',
+  },
+  ikeda1996: {
+    key: 'ikeda1996', kind: 'article', authors: 'Ikeda, S. R.', short: 'Ikeda', year: '1996',
+    title: 'Voltage-dependent modulation of N-type calcium channels by G-protein βγ subunits',
+    container: 'Nature', volume: '380', issue: '6571', pages: '255–258', doi: '10.1038/380255a0',
+  },
   hsu2004: {
     key: 'hsu2004', kind: 'article',
     authors: 'Hsu, Y.-W., Cortinez, L. I., Robertson, K. M., Keifer, J. C., Sum-Ping, S. T., Moretti, E. W., Young, C. C., Wright, D. R., MacLeod, D. B., & Somma, J.',
@@ -70,6 +81,7 @@ export const R4 = {
 
 export const L4_REFS: Ref[] = [
   R4.correasales1992, R4.dahan2010, R4.dodge1967, R4.ebert2000, R4.kliewer2020, R4.nelson2003,
-  R4.hsu2004, R4.pattinson2008, R4.raehal2005, R4.read1967, R4.williams1982,
+  R4.hsu2004, R4.ikeda1996, R4.logothetis1987, R4.pattinson2008, R4.raehal2005, R4.read1967,
+  R4.williams1982,
   RX.brunton2023, RX.flood2022, RX.gilman1987,
 ]

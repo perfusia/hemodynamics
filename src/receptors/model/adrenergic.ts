@@ -30,7 +30,7 @@ export const RECEPTOR_LABEL: Record<Receptor, string> = {
 /** Which G protein each receptor couples to, and the effector it governs. */
 export const COUPLING: Record<Receptor, { g: 'q' | 's' | 'i'; effect: string }> = {
   a1: { g: 'q', effect: 'PLCβ → IP₃ and DAG → Ca²⁺ → vasoconstriction' },
-  a2: { g: 'i', effect: 'inhibits adenylyl cyclase; presynaptic autoreceptor reduces norepinephrine release' },
+  a2: { g: 'i', effect: 'inhibits adenylyl cyclase; presynaptic autoreceptor reduces norepinephrine release, while postsynaptic α₂B on vascular smooth muscle constricts' },
   b1: { g: 's', effect: 'adenylyl cyclase → cAMP → PKA → inotropy and chronotropy' },
   b2: { g: 's', effect: 'adenylyl cyclase → cAMP → PKA → vasodilation and bronchodilation' },
   d1: { g: 's', effect: 'adenylyl cyclase → cAMP → renal and splanchnic vasodilation' },
@@ -73,14 +73,14 @@ export const AGENTS: Agent[] = [
   },
   {
     id: 'norepinephrine', name: 'Norepinephrine',
-    at: { a1: 0.95, b1: 0.6, b2: 0.1 },
+    at: { a1: 0.95, a2: 0.35, b1: 0.6, b2: 0.1 },
     note: 'Strong α₁ with useful β₁ and almost no β₂. Raises tone while supporting the ventricle against it.',
     dose: '0.01 to 0.5 mcg·kg⁻¹·min⁻¹',
   },
   {
     id: 'epinephrine', name: 'Epinephrine',
-    at: { a1: 0.9, b1: 1, b2: 0.8 },
-    p: { b1: 0.08, b2: 0.08, a1: 0.55 },
+    at: { a1: 0.9, a2: 0.3, b1: 1, b2: 0.8 },
+    p: { b1: 0.08, b2: 0.08, a1: 0.55, a2: 0.55 },
     note: 'Potent at all three, but not at the same doses. β effects dominate at low dose, α₁ at high dose, so the dose changes the character of the drug.',
     dose: '0.01 to 0.5 mcg·kg⁻¹·min⁻¹',
   },
@@ -146,12 +146,12 @@ export function directEffects(agent: Agent, dose: number): Effects {
   }
   const pde = (PDE_INHIBITION[agent.id] ?? 0) * (d / (d + 0.2))
   return {
-    tone: 1 + 1.0 * at('a1') + 0.85 * at('v1') - 0.45 * at('b2') - 0.3 * at('d1') - 0.45 * pde,
+    tone: 1 + 1.0 * at('a1') + 0.35 * at('a2') + 0.85 * at('v1') - 0.45 * at('b2') - 0.3 * at('d1') - 0.45 * pde,
     inotropy: 1 + 0.85 * at('b1') + 0.12 * at('a1') + 0.9 * pde,
     // PDE3 inhibition raises rate as well as force; milrinone tachyarrhythmia
     // is the clinical expression of this term.
     chronotropy: 1 + 0.6 * at('b1') + 0.25 * at('b2') + 0.35 * pde,
-    venous: 1 + 0.5 * at('a1') + 0.4 * at('v1') - 0.3 * pde,
+    venous: 1 + 0.5 * at('a1') + 0.3 * at('a2') + 0.4 * at('v1') - 0.3 * pde,
   }
 }
 

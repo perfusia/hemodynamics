@@ -93,7 +93,9 @@ const sections: LessonSection[] = [
           antagonist is.
         </p>
         <p>
-          Black and Leff made this quantitative in the <Term>operational model of agonism</Term> <Cite r={RX.black1983} />. The occupied
+          Black and Leff made this quantitative in the <Term>operational model of agonism</Term> <Cite r={RX.black1983} />. Kenakin's
+          primer develops the model and its uses at book length, and the anesthetic pharmacology texts give the clinical readings of it
+          <Cite r={[RX.kenakin2022, RX.brunton2023, RX.flood2022]} />. The occupied
           receptors generate a stimulus, and the tissue converts that stimulus into a response through its own saturable machinery. The
           two steps combine into:
         </p>
@@ -163,7 +165,9 @@ const sections: LessonSection[] = [
           An <Term>irreversible</Term> or non-competitive antagonist removes receptors from the pool instead of competing for them.
           Reducing <M t={String.raw`[R]_T`} /> reduces <M t={String.raw`\tau`} /> proportionally, so by Eq. 1.4 the curve first shifts
           right, spending the reserve, and only then loses its maximum. No amount of agonist recovers it, because the receptors are
-          gone. Phenoxybenzamine behaves this way at the α<sub>1</sub> receptor, which is why its effect outlasts its clearance and why a
+          gone. Phenoxybenzamine behaves this way at the α receptors, α<sub>1</sub> and α<sub>2</sub> alike, which is why its effect
+          outlasts its clearance, why the α<sub>2</sub> blockade contributes a reflex tachycardia during preparation for
+          phaeochromocytoma surgery, and why a
           pheochromocytoma blocked with it cannot be reversed by circulating catecholamine.
         </p>
         <p>
@@ -183,7 +187,7 @@ const sections: LessonSection[] = [
           </p>
           <p>
             The ceiling is not uniform across effects, and receptor reserve explains why. Buprenorphine shows a ceiling for respiratory
-            depression while analgesia continues to increase with dose <Cite r={R1.dahan2006} />, which is what Eq. 1.3 predicts when two
+            depression while analgesia continues to increase with dose <Cite r={R1.dahan2006} />, which is consistent with Eq. 1.3 when two
             tissues have different values of <M t={String.raw`\tau`} />: the tissue with more reserve still reaches its maximum, while
             the tissue with less does not.
           </p>
@@ -270,7 +274,8 @@ const questions: QuestionData[] = [
     answer: 1,
     rationale: (
       <>
-        Half-maximal response at 2% occupancy means a large reserve (<M t={String.raw`\tau \approx 49`} />). Removing receptors lowers{' '}
+        Half-maximal response at 2% occupancy means a large reserve. Occupancy at the EC<sub>50</sub> is{' '}
+        <M t={String.raw`1/(2+\tau)`} />, so 2% corresponds to <M t={String.raw`\tau = 48`} />. Removing receptors lowers{' '}
         <M t={String.raw`\tau`} /> proportionally, and by Eq. 1.4 the first effect is on potency: <M t={String.raw`\mathrm{EC}_{50}`} />{' '}
         rises while <M t={String.raw`\tau/(1+\tau)`} /> stays near 1. A would be correct for an agonist with no reserve, such as a partial
         agonist. C overstates the protection: potency begins moving immediately, so the curve does change. D has the direction backwards,
@@ -299,7 +304,7 @@ const questions: QuestionData[] = [
   },
   {
     id: 'rx1-surmount',
-    stem: <>In a patient taking a β blocker, an infusion of a β agonist restores the heart rate response once the dose is raised far enough. In a patient pretreated with phenoxybenzamine, no dose of phenylephrine restores the pressor response. What distinguishes the two?</>,
+    stem: <>In a patient taking a β blocker, an infusion of a β agonist restores the heart rate response once the dose is raised far enough. In a patient pretreated with phenoxybenzamine, raising the phenylephrine dose does not restore the full pressor response however far it is pushed. What distinguishes the two?</>,
     options: [
       <>The β blocker has lower affinity than phenoxybenzamine.</>,
       <>Competitive antagonism multiplies the agonist's apparent K<M t="_A" /> and is surmountable; irreversible antagonism removes receptors and lowers the maximum.</>,

@@ -194,7 +194,7 @@ export function nmdaOpen(p: NmdaParams): number {
  * Current through the receptor, in arbitrary units. The reversal potential is
  * near 0 mV, so current is inward at rest. Multiplying the linear driving
  * force by the voltage-dependent relief produces the region of negative slope
- * conductance between roughly -70 and -30 mV.
+ * conductance, which runs up to about -25 mV where the current peaks.
  */
 export function nmdaCurrent(p: NmdaParams, gMax = 1, erev = 0): number {
   return gMax * nmdaOpen(p) * (p.vm - erev)
@@ -205,8 +205,11 @@ export function nmdaCurrent(p: NmdaParams, gMax = 1, erev = 0): number {
  * Block requires the channel to be open, so it accumulates only with
  * activity. This is use dependence, and it is why ketamine's block deepens
  * with repeated or sustained agonist exposure and spares quiet synapses.
+ *
+ * Named for what it models rather than for the property it shows, because a
+ * `use` prefix would read as a React hook.
  */
-export function useDependentBlock(drug: number, kd: number, openFraction: number): number {
+export function openChannelBlock(drug: number, kd: number, openFraction: number): number {
   const d = Math.max(drug, 0)
   if (d === 0 || openFraction <= 0) return 0
   return (d / (d + kd)) * Math.min(Math.max(openFraction, 0), 1)

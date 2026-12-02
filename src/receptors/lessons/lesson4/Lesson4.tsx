@@ -37,7 +37,9 @@ const sections: LessonSection[] = [
         <p>
           Lesson 2 followed the stimulatory pathway: an agonist occupies a receptor, the receptor catalyzes the exchange of GDP for GTP
           on the alpha subunit of G<sub>s</sub>, and α<sub>s</sub>-GTP activates adenylyl cyclase. The inhibitory families reverse the
-          sign of that last step and, more importantly, add a second output. Activation is identical in form, and the active fraction of
+          sign of that last step and, more importantly, add a second output.<Note>The clinical pharmacology of the agents in this
+          lesson is set out at length in the standard texts <Cite r={[RX.brunton2023, RX.flood2022]} />; what follows is the
+          mechanism underneath it.</Note> Activation is identical in form, and the active fraction of
           G protein is set by the same balance of a receptor-driven exchange rate against the intrinsic GTPase that switches it off:
         </p>
         <Eq n="4.1" ruled t={String.raw`g = \frac{k_{\text{on}}\,\rho}{k_{\text{on}}\,\rho + k_{\text{off}}}`} />
@@ -55,26 +57,29 @@ const sections: LessonSection[] = [
         </p>
         <h3 className="sub">The beta-gamma dimer: the fast arm</h3>
         <p>
-          The βγ dimer that is released alongside α<sub>i</sub> is not a spent component waiting to recombine. It is itself a signaling
-          molecule, and at the synapse it does most of the clinically visible work <Cite r={RX.gilman1987} />. It acts in two ways, both
+          The βγ dimer that is released alongside α<sub>i</sub> is not a spent component waiting to recombine. The cycle that liberates
+          it was worked out first <Cite r={RX.gilman1987} />, and the dimer was then shown to be a signaling molecule in its own right,
+          which at the synapse does most of the clinically visible work. It acts in two ways, both
           of them <Term>membrane-delimited</Term>, meaning they require no diffusible second messenger and are therefore fast and
           spatially local:
         </p>
         <ul className="bul">
           <li>
-            βγ binds G protein-coupled inwardly rectifying potassium channels (GIRK, the Kir3 family) and opens them. Potassium leaves
-            the cell, and the membrane moves toward <M t="E_K" />, near −90 mV. Enkephalin was shown to open exactly this conductance in
-            central neurons <Cite r={R4.williams1982} />.
+            βγ binds G protein-coupled inwardly rectifying potassium channels (GIRK, the Kir3 family) and opens them{' '}
+            <Cite r={R4.logothetis1987} />. Potassium leaves the cell, and the membrane moves toward <M t="E_K" />, near −90 mV.
+            Enkephalin was shown to open exactly this conductance in central neurons <Cite r={R4.williams1982} />.
           </li>
           <li>
             βγ binds the N-type and P/Q-type voltage-gated calcium channels of the presynaptic terminal and makes them gate reluctantly,
-            so that an arriving action potential admits less calcium.
+            so that an arriving action potential admits less calcium <Cite r={R4.ikeda1996} />.
           </li>
         </ul>
         <p>
-          The second of these is amplified by a nonlinearity that is worth committing to memory. Transmitter release depends on calcium
-          entry raised to a power of roughly four, because several calcium ions must bind the release sensor cooperatively before a
-          vesicle fuses <Cite r={R4.dodge1967} />:
+          The second of these is amplified by a nonlinearity that is worth committing to memory. Several calcium ions must bind the
+          release sensor cooperatively before a vesicle fuses, so release depends on calcium raised to a power of roughly four. What
+          Dodge and Rahamimoff actually measured was the relation between <i>extracellular</i> calcium concentration and endplate
+          potential amplitude <Cite r={R4.dodge1967} />; writing the same exponent on calcium current, as below, carries the
+          cooperativity over to the quantity a presynaptic receptor controls, which is a reasonable step but a step:
         </p>
         <Eq n="4.2" ruled t={String.raw`P_r \;\propto\; \left(g_{Ca}\right)^{n}, \qquad n \approx 4`} />
         <p>
@@ -217,13 +222,16 @@ const sections: LessonSection[] = [
           α<sub>2A</sub> receptors, and hyperpolarizing them reduces cortical noradrenergic tone. Microinjection work localized the
           hypnotic action of dexmedetomidine to this nucleus <Cite r={R4.correasales1992} />, and later work showed that the effect is
           not a direct cortical depression but a convergence on the endogenous sleep-promoting pathway, with disinhibition of the
-          ventrolateral preoptic nucleus <Cite r={R4.nelson2003} />.
+          ventrolateral preoptic nucleus <Cite r={R4.nelson2003} />. The evidence for that convergence is largely from animal work, so
+          hold it as the best current account rather than a settled one.
         </p>
         <p>
           That mechanism explains the clinical character of the sedation. Because the drug recruits a physiological non-REM sleep
           pathway rather than potentiating inhibition across the entire cortex, the patient is rousable, can follow commands when
           stimulated, and returns to sedation when left alone. The contrast with a GABA<sub>A</sub>-mediated hypnotic such as propofol,
-          whose effect is a global increase in inhibitory conductance, is a mechanistic difference and not a matter of dose.
+          whose effect is a global increase in inhibitory conductance, is a difference in mechanism and not only in depth. Arousability
+          is not unconditional, though: push the dose far enough and the patient stops responding, so read this as a difference in the
+          character of the sedation at comparable depth rather than as a drug that cannot obtund.
         </p>
         <h3 className="sub">Analgesia and the cardiovascular response</h3>
         <p>
@@ -396,10 +404,11 @@ const questions: QuestionData[] = [
     answer: 1,
     rationale: (
       <>
-        The difference is mechanistic and not a matter of dose or duration: hyperpolarizing the locus coeruleus reduces cortical
+        The difference is mechanistic rather than a matter of kinetics: hyperpolarizing the locus coeruleus reduces cortical
         noradrenergic tone and disinhibits the ventrolateral preoptic nucleus, engaging a physiological sleep pathway that an external
         stimulus can override. Propofol potentiates GABA<sub>A</sub> chloride conductance throughout the cortex, which no stimulus can
-        override. A confuses pharmacokinetics with the character of the sedation. C is simply wrong about the target, since
+        override, at least until the dose is pushed well past the sedative range. A confuses pharmacokinetics with the character of the
+        sedation. C is simply wrong about the target, since
         dexmedetomidine does not act at GABA<sub>A</sub> at all. D mistakes a contributing comfort effect for the arousability itself,
         which is seen in patients without pain.
       </>

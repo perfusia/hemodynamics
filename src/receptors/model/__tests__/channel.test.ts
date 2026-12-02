@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   RT_F, chlorideCurrent, fadeRatio, gatingTerms, ghk, mgRelief, nernst, nmdaCurrent, nmdaOccupancy, nmdaOpen,
-  BASE_TIME, nmjOccupancy, occupancyAtTwitch, openProbability, tofCount, tofRatio, trainOfFour, twitch, useDependentBlock,
+  BASE_TIME, nmjOccupancy, occupancyAtTwitch, openProbability, tofCount, tofRatio, trainOfFour, twitch, openChannelBlock,
 } from '../channel'
 
 describe('equilibrium potentials', () => {
@@ -185,11 +185,11 @@ describe('NMDA receptor', () => {
   })
 
   it('open-channel block requires open channels, which is use dependence', () => {
-    expect(useDependentBlock(1, 1, 0)).toBe(0)
-    const quiet = useDependentBlock(1, 1, 0.05)
-    const active = useDependentBlock(1, 1, 0.8)
+    expect(openChannelBlock(1, 1, 0)).toBe(0)
+    const quiet = openChannelBlock(1, 1, 0.05)
+    const active = openChannelBlock(1, 1, 0.8)
     expect(active).toBeGreaterThan(quiet)
-    expect(useDependentBlock(0, 1, 0.8)).toBe(0)
+    expect(openChannelBlock(0, 1, 0.8)).toBe(0)
   })
 
   it('ketamine lowers open probability in proportion to the fraction occluded', () => {

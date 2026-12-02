@@ -204,9 +204,11 @@ export function FigureProfiles() {
             )}
           </svg>
           <p className="m-0 font-sans text-[13px] leading-[1.5] text-ink-3">
-            Bars show relative activity at the labeled receptor, scaled by dose. Red marks the constrictors (α₁, V₁), teal the β and
-            dopaminergic receptors that increase output or dilate, violet the inhibitory α₂. Milrinone acts below the receptor, on
-            phosphodiesterase 3, so its bar sits apart from the others.
+            Bars show activity at the labeled receptor at this dose, and each receptor has its own potency, so the profile changes shape
+            as the dose rises rather than simply growing. Red marks the constrictors (α₁, V₁), teal the β and dopaminergic receptors
+            that increase output or dilate, violet the α₂ receptors, whose postsynaptic vascular subtype constricts while the
+            presynaptic one restrains transmitter release. Milrinone acts below the receptor, on phosphodiesterase 3, so its bar sits
+            apart from the others.
           </p>
         </div>
       </FigGrid>

@@ -24,10 +24,11 @@ const notation: NotationRow[] = [
   { sym: String.raw`R T / F`, def: 'thermal voltage, about 26.7 mV at 37 °C', unit: 'mV' },
   { sym: String.raw`z`, def: 'valence, negative for an anion', unit: 'charge' },
   { sym: String.raw`P_{\mathrm{open}}`, def: 'probability that a channel is open', unit: 'ratio' },
-  { sym: String.raw`f`, def: 'channel opening frequency, relative', unit: 'ratio' },
+  { sym: String.raw`f`, def: 'rate constant for opening from the closed state, relative', unit: 'ratio' },
   { sym: String.raw`\bar{t}_{o}`, def: 'mean open time, relative', unit: 'ratio' },
   { sym: String.raw`g`, def: 'conductance of the open channel', unit: 'S' },
   { sym: String.raw`\rho`, def: 'fraction of receptors occupied by blocker', unit: 'ratio' },
+  { sym: String.raw`P_{\mathrm{ion}}`, def: 'membrane permeability to an ion, relative', unit: 'ratio' },
 ]
 
 const sections: LessonSection[] = [
@@ -38,8 +39,9 @@ const sections: LessonSection[] = [
         <p>
           The receptors of Lessons 1 and 2 acted through intermediaries. A ligand-gated ion channel is its own effector: the binding
           site and the pore belong to one protein, so the interval between binding and current is well under a millisecond rather than
-          the hundreds of milliseconds a G protein cascade needs. Speed is the reason fast synaptic transmission, and every drug that
-          induces anesthesia within one arm-brain circulation time, works through this family.
+          the hundreds of milliseconds a G protein cascade needs. That speed is why fast synaptic transmission runs through this family,
+          and why the intravenous agents that induce anesthesia within one arm-brain circulation time act on it. Not every anesthetic
+          does: the volatile agents also work at two-pore potassium channels and other targets outside this family.
         </p>
         <p>
           The GABA-A receptor is a pentamer, most often two α, two β, and one γ subunit, arranged around a central pore selective for
@@ -71,6 +73,24 @@ const sections: LessonSection[] = [
           inhibition</Term>, and it is why a figure showing a large hyperpolarization is a special case rather than the rule.
         </p>
         <p>
+          The reason a conductance clamps rather than fixes the potential is worth writing out, because it also explains why
+          hyperkalemia is dangerous. A membrane permeable to several ions sits not at any one equilibrium potential but at a weighted
+          compromise between them, the weights being the permeabilities:
+        </p>
+        <Eq
+          n="3.5" ruled
+          t={String.raw`V_m = \frac{RT}{F}\ln\frac{P_K[\mathrm{K}^+]_o + P_{Na}[\mathrm{Na}^+]_o + P_{Cl}[\mathrm{Cl}^-]_i}{P_K[\mathrm{K}^+]_i + P_{Na}[\mathrm{Na}^+]_i + P_{Cl}[\mathrm{Cl}^-]_o}`}
+        />
+        <p>
+          Chloride appears with its concentrations reversed because it carries negative charge. Three readings follow. Opening a channel
+          raises that ion's permeability, so the compromise moves toward its equilibrium potential in proportion to the share of total
+          conductance the channel now holds, which is the quantitative form of shunting. If one permeability dominates, the expression
+          collapses to that ion's Nernst potential, which is why Eq. 3.1 is a good enough approximation at rest. And because potassium
+          carries most of the resting permeability, a rise in extracellular potassium depolarizes the membrane directly; hold that
+          alongside Box 3.2, where succinylcholine opens a vastly enlarged population of channels and each one leaks potassium out of
+          the fiber.
+        </p>
+        <p>
           Second, the direction can reverse. Immature neurons express the chloride importer NKCC1 before they express KCC2, so
           intracellular chloride is high and <M t={String.raw`E_{\mathrm{Cl}}`} /> sits above the resting potential. The same receptor,
           the same agonist, and the same pore then produce a depolarizing current <Cite r={R3.rivera1999} />.<Note>The same reversal
@@ -100,8 +120,9 @@ const sections: LessonSection[] = [
           survivable. A barbiturate retains that modulatory action at low concentration
           but at higher concentration gates the channel directly, with no GABA required, so its dose-response curve has no such bound
           and continues upward into apnea. Propofol and etomidate are also positive allosteric modulators that gate directly at high
-          concentration, but they bind at transmembrane β-subunit sites distinct from the benzodiazepine site at the α-γ interface{' '}
-          <Cite r={R3.franks2008} />.
+          concentration, but they bind at transmembrane β-subunit sites distinct from the benzodiazepine site at the α-γ interface. The
+          reference here is a review; the site assignments themselves rest on the mutagenesis and photolabelling literature behind
+          it <Cite r={R3.franks2008} />.
         </p>
         <Box n="3.1" kind="Clinical correlate" title="Why flumazenil reverses midazolam but not propofol">
           <p>
@@ -268,7 +289,7 @@ const sections: LessonSection[] = [
               <tr><td>Agonists required</td><td>2 GABA</td><td>2 glutamate + 2 glycine</td><td>2 acetylcholine</td></tr>
               <tr><td>Extra gate</td><td>None</td><td>Voltage-dependent Mg²⁺ block</td><td>None</td></tr>
               <tr><td>Time course</td><td>Milliseconds to tens</td><td>Tens to hundreds of ms</td><td>About 1 ms</td></tr>
-              <tr><td>Receptor reserve</td><td>Low: graded with occupancy</td><td>Low</td><td>High: about 75%</td></tr>
+              <tr><td>Receptor reserve</td><td>Low: graded with occupancy</td><td>Low</td><td>Large: twitch unchanged to ~75% occupancy</td></tr>
               <tr><td>Potentiators</td><td>Benzodiazepines, barbiturates, propofol, etomidate, volatiles</td><td>None in use</td><td>Anticholinesterases, indirectly</td></tr>
               <tr><td>Blockers</td><td>Flumazenil (site specific)</td><td>Ketamine, N₂O, xenon</td><td>Rocuronium, vecuronium, atracurium</td></tr>
             </tbody>
@@ -293,7 +314,7 @@ const sections: LessonSection[] = [
 const keyPoints = [
   <>The Nernst potential <M t={String.raw`E = (RT/zF)\ln([\mathrm{ion}]_o/[\mathrm{ion}]_i)`} /> decides what a channel does; for chloride the valence inverts the ratio, placing <M t={String.raw`E_{\mathrm{Cl}}`} /> near −70 mV in a mature neuron.</>,
   <>GABA-A inhibition is often a shunt rather than a hyperpolarization, and reverses to excitation when intracellular chloride is high, as in immature neurons.</>,
-  <>Benzodiazepines raise opening frequency and barbiturates raise open duration, so both reach the same <M t={String.raw`P_{\mathrm{open}}`} />; only the barbiturate gates the channel directly at high dose, which is why it has no ceiling.</>,
+  <>Benzodiazepines raise opening frequency by raising GABA's apparent potency, which shifts the curve left but cannot pass GABA's own maximum; barbiturates raise open duration, which lifts the maximum itself, and at high dose gate the channel without GABA. That asymmetry is the ceiling.</>,
   <>Flumazenil reverses only drugs that occupy the benzodiazepine site, so it has no effect on propofol, which binds elsewhere.</>,
   <>The NMDA receptor requires glutamate, a glycine-site co-agonist, and depolarization to expel pore magnesium; the resulting negative slope conductance makes it a coincidence detector with a calcium signal as its output.</>,
   <>Ketamine blocks inside the open pore, so its block is non-competitive and use dependent, acting where receptors are active and sparing quiet synapses.</>,

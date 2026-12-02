@@ -28,8 +28,8 @@ export const R2 = {
     title: 'Vasopressin deficiency contributes to the vasodilation of septic shock',
     container: 'Circulation', volume: '95', issue: '5', pages: '1122–1125', doi: '10.1161/01.CIR.95.5.1122',
   },
-  demey2019: {
-    key: 'demey2019', kind: 'article', authors: 'Russell, J. A.', short: 'Russell', year: '2019',
+  russell2019: {
+    key: 'russell2019', kind: 'article', authors: 'Russell, J. A.', short: 'Russell', year: '2019',
     title: 'Vasopressor therapy in critically ill patients with shock',
     container: 'Intensive Care Medicine', volume: '45', issue: '11', pages: '1503–1517', doi: '10.1007/s00134-019-05801-z',
   },
@@ -41,6 +41,6 @@ export const R2 = {
 } satisfies Record<string, Ref>
 
 export const L2_REFS: Ref[] = [
-  R2.bristow1982, R2.demey2019, R2.landry1997, R2.lefkowitz2004, R2.overgaard2008, R2.rasmussen2011,
+  R2.bristow1982, R2.russell2019, R2.landry1997, R2.lefkowitz2004, R2.overgaard2008, R2.rasmussen2011,
   RX.brunton2023, RX.flood2022, RX.gilman1987, RX.kenakin2022,
 ]

@@ -60,7 +60,10 @@ const sections: LessonSection[] = [
           rate of GTP hydrolysis. At steady state the active fraction is{' '}
           <M t={String.raw`k_{\text{on}}\rho/(k_{\text{on}}\rho + k_{\text{off}})`} />, another saturating hyperbola. Cholera toxin and
           pertussis toxin are the classic probes of this step: cholera toxin blocks the GTPase activity of{' '}
-          <M t={String.raw`G_{\alpha s}`} />, locking it on, which is why the secretory diarrhea it causes is unrelenting.
+          <M t={String.raw`G_{\alpha s}`} />, locking it on, which is why the secretory diarrhea it causes is unrelenting. Pertussis
+          toxin works at the opposite end of the same cycle: it ADP-ribosylates <M t={String.raw`G_{\alpha i}`} /> so the receptor can
+          no longer load it with GTP, which abolishes inhibitory signaling rather than prolonging it. Lesson 4 uses that as the test of
+          whether an effect runs through G<sub>i</sub> at all <Cite r={RX.gilman1987} />.
         </p>
         <h3 className="sub">Amplification and saturation at every stage</h3>
         <p>
@@ -76,8 +79,10 @@ const sections: LessonSection[] = [
         <p>
           Because each stage saturates, and because the stages multiply, a small fractional occupancy produces a large fractional
           response. This is the mechanistic content of the receptor reserve that Lesson 1 described phenomenologically: the spare
-          receptors are spare because the cascade below them amplifies.<Note>A convenient way to hold this: occupancy is a hyperbola,
-          and a chain of hyperbolas is a steeper hyperbola positioned further left.</Note>
+          receptors are spare because the cascade below them amplifies.<Note>Hold this precisely, because it is easy to overstate.
+          Composing one hyperbola with another gives a hyperbola again, positioned further left but with the same shape: amplification
+          moves the curve, it does not steepen it. Any extra steepness has to come from cooperativity somewhere in the chain, and in
+          these figures it comes from a Hill coefficient of 1.6 at the response stage.</Note>
         </p>
         <FigureCascades />
       </>
@@ -135,7 +140,11 @@ const sections: LessonSection[] = [
             action, a G protein with explicit on and off rates, an effector, and a messenger with synthesis and breakdown. The model is
             dimensionless. It is built to make four structural facts visible, namely that the G protein cycles, that each stage
             amplifies and saturates, that messenger level depends on breakdown as much as synthesis, and that an opposing pathway
-            subtracts. It is not fitted to any tissue and its rates are not measured constants.
+            subtracts. It is not fitted to any tissue and its rates are not measured constants. Two simplifications are worth naming.
+            The steepness of the response curves comes from a Hill coefficient of 1.6 applied at the response stage, not from the
+            cascade architecture itself, since a chain of saturating steps shifts a curve without steepening it. And D₁ dilation is
+            applied here as a fall in systemic resistance, whereas the real effect is confined to the renal and splanchnic beds; the
+            figure has no regional circulation to put it in.
           </p>
         </Box>
       </>
@@ -148,7 +157,8 @@ const sections: LessonSection[] = [
         <p>
           Every vasoactive agent in common use can be described as a vector of activities across six receptors. Once the cascade for each
           receptor is known, the hemodynamic consequence of an agent follows from its profile, with one complication: the body answers
-          back.
+          back. The review by Overgaard and Džavík sets out the same mapping from receptor profile to hemodynamic effect for the agents
+          in this section, and is the best single reference for it <Cite r={R2.overgaard2008} />.
         </p>
         <p>
           The arterial pressure equation from Titrate Hemodynamics, <M t={String.raw`\mathrm{MAP}-\mathrm{CVP}=\mathrm{CO}\cdot\mathrm{SVR}`} />,
@@ -187,9 +197,12 @@ const sections: LessonSection[] = [
       <>
         <p>
           A receptor is not a fixed quantity. Sustained agonist exposure drives phosphorylation by G protein-coupled receptor kinases,
-          recruitment of beta-arrestin, uncoupling from the G protein, and finally internalization and degradation. In chronic heart
-          failure, where circulating catecholamines are persistently elevated, β<sub>1</sub> receptor density in the failing ventricle
-          falls to roughly half of normal, with the remaining receptors partly uncoupled <Cite r={R2.bristow1982} />. By Eq. 1.4 this
+          recruitment of beta-arrestin, uncoupling from the G protein, and finally internalization and degradation
+          <Cite r={R2.lefkowitz2004} />. In chronic heart
+          failure, where circulating catecholamines are persistently elevated, β-adrenergic receptor density in the failing ventricle
+          falls to roughly half of normal, with the remaining receptors partly uncoupled <Cite r={R2.bristow1982} />. The loss is
+          largely of the β<sub>1</sub> subtype, with β<sub>2</sub> relatively preserved, though that selectivity comes from later work
+          than the density measurement cited here. By Eq. 1.4 this
           lowers <M t={String.raw`\tau`} />, so the dose-response curve to a β agonist shifts right and, once the reserve is spent,
           loses its maximum.
         </p>
@@ -206,7 +219,7 @@ const sections: LessonSection[] = [
           A second failure mode is pharmacodynamic rather than regulatory. In severe acidosis the adrenergic receptors respond poorly to
           catecholamines, and in vasodilatory shock endogenous vasopressin is depleted relative to the degree of hypotension
           <Cite r={R2.landry1997} />. Vasopressin acts at V<sub>1</sub>, outside the adrenergic system entirely, so it retains effect in
-          both settings and is the standard catecholamine-sparing addition in septic shock <Cite r={R2.demey2019} />.
+          both settings and is the standard catecholamine-sparing addition in septic shock <Cite r={R2.russell2019} />.
         </p>
         <div className="tbl-wrap">
           <div className="tbl-cap">Table 2.1. Receptor, coupling, and cardiovascular consequence.</div>
@@ -216,7 +229,7 @@ const sections: LessonSection[] = [
             </thead>
             <tbody>
               <tr><td>α₁</td><td>Gq</td><td>PLCβ → IP₃, DAG → Ca²⁺</td><td>Vasoconstriction; slight positive inotropy</td></tr>
-              <tr><td>α₂</td><td>Gi</td><td>Inhibits adenylyl cyclase; βγ at the terminal</td><td>Presynaptic: less norepinephrine release; central sympatholysis</td></tr>
+              <tr><td>α₂</td><td>Gi</td><td>Inhibits adenylyl cyclase; βγ at the terminal</td><td>Presynaptic: less norepinephrine release; central sympatholysis. Postsynaptic α₂B on vascular smooth muscle constricts (Lesson 4)</td></tr>
               <tr><td>β₁</td><td>Gs</td><td>Adenylyl cyclase → cAMP → PKA</td><td>Inotropy, lusitropy, chronotropy</td></tr>
               <tr><td>β₂</td><td>Gs</td><td>Adenylyl cyclase → cAMP → PKA</td><td>Vasodilation, bronchodilation</td></tr>
               <tr><td>D₁</td><td>Gs</td><td>Adenylyl cyclase → cAMP</td><td>Renal and splanchnic vasodilation</td></tr>
@@ -226,7 +239,8 @@ const sections: LessonSection[] = [
           </table>
           <div className="tbl-note">
             The last row is not a receptor. It is included because the clinical reasoning that selects milrinone is the reasoning of this
-            table: when the receptor has failed, act below it.
+            table: when the receptor has failed, act below it. Couplings and effects follow the standard references
+            <Cite r={[RX.brunton2023, RX.flood2022, RX.kenakin2022]} />.
           </div>
         </div>
         <p>

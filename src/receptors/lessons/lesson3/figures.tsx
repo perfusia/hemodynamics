@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import {
   BASE_TIME, chlorideCurrent, fadeRatio, gatingTerms, mgRelief, nernst, nmdaCurrent, nmdaOccupancy, nmdaOpen,
+  openChannelBlock,
   nmjOccupancy, occupancyAtTwitch, openProbability, tofCount, tofRatio, trainOfFour, twitch,
 } from '@/receptors/model/channel'
 import { ROLE, useClock, useVisible } from '@/receptors/viz/anim'
@@ -13,6 +14,10 @@ import { line, type Scale } from '@/viz/scale'
 import { fmt } from '@/ui/format'
 
 /** Map data points through the plot scales into an SVG path. */
+/** Ketamine dissociation constant and the open fraction treated as fully activating. */
+const KET_KD = 0.6
+const KET_REF = 0.35
+
 const toPath = (pts: [number, number][], sx: Scale, sy: Scale) => line(pts.map(([x, y]) => [sx(x), sy(y)]))
 
 const RESTING_VM = -65
@@ -205,7 +210,10 @@ export function FigureNmda() {
   // Open-channel block requires open channels: the fraction occluded scales
   // with how often the channel is open at this membrane potential.
   const openNoBlock = nmdaOpen(base)
-  const block = ket > 0 ? (ket / (ket + 0.6)) * Math.min(1, openNoBlock / 0.35) : 0
+  // Open-channel block needs open channels, so it scales with how often the
+  // channel is open at this membrane potential. KET_KD and KET_REF are the
+  // dissociation constant and the open fraction taken as fully activating.
+  const block = openChannelBlock(ket, KET_KD, openNoBlock / KET_REF)
   const p = { ...base, ketamineBlock: block }
   const open = nmdaOpen(p)
   const relief = mgRelief(mg, vm)
@@ -216,7 +224,7 @@ export function FigureNmda() {
       vs.map((v) => {
         const q = { glutamate: glu, glycine: gly, mg, vm: v }
         const noBlock = nmdaOpen(q)
-        const b = k > 0 ? (k / (k + 0.6)) * Math.min(1, noBlock / 0.35) : 0
+        const b = openChannelBlock(k, KET_KD, noBlock / KET_REF)
         return [v, nmdaCurrent({ ...q, ketamineBlock: b }, 1, 0)]
       })
     return { control: mk(0), drug: mk(ket) }
