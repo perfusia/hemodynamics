@@ -131,8 +131,9 @@ const sections: LessonSection[] = [
         </p>
         <Eq n="3.4" ruled t={String.raw`f(V_m) = \frac{1}{1 + \dfrac{[\mathrm{Mg}^{2+}]_{o}}{K}\,e^{-V_m/V_0}}`} />
         <p>
-          with <M t="K" /> near 3.6 mmol/L and <M t="V_0" /> near 16 mV <Cite r={R3.jahr1990} />. At −70 mV and physiological magnesium
-          only a few percent of the block is relieved; half-relief arrives near −20 mV.
+          <Cite r={R3.jahr1990} />. The parameterization in common use takes <M t="K" /> near 3.6 mmol/L and <M t="V_0" /> near 16 mV,
+          which is what the figure below computes. At −70 mV and physiological magnesium only a few percent of the block is relieved;
+          half-relief arrives near −20 mV.
         </p>
         <p>
           Multiplying a linear driving force by this voltage-dependent relief produces the receptor's characteristic current-voltage
@@ -183,9 +184,10 @@ const sections: LessonSection[] = [
         <p>
           The monitoring consequence is the one worth carrying into practice. Because the relation is flat over most of its range, a
           twitch that has returned to its control height tells you only that occupancy has fallen below about 75%, which still leaves
-          three quarters of receptors blocked. Train-of-four fade is more sensitive, because the blocker also occupies a presynaptic
-          nicotinic receptor that sustains the mobilization of acetylcholine for successive stimuli, so later twitches fall before the
-          first one does. Even so, a ratio judged adequate by eye corresponds to a ratio well below the 0.9 now regarded as the
+          three quarters of receptors blocked. Train-of-four fade is more sensitive, and is usually attributed to
+          blockade of a presynaptic nicotinic receptor that sustains the mobilization of acetylcholine for successive stimuli, so later
+          twitches fall before the first one does. The presynaptic account is the standard one, though it is not the only mechanism
+          proposed. Even so, a ratio judged adequate by eye corresponds to a ratio well below the 0.9 now regarded as the
           threshold for recovery, which is why residual block remains common and why objective measurement is recommended{' '}
           <Cite r={R3.murphy2010} />.
         </p>

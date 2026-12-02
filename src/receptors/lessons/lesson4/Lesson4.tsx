@@ -78,8 +78,9 @@ const sections: LessonSection[] = [
         </p>
         <Eq n="4.2" ruled t={String.raw`P_r \;\propto\; \left(g_{Ca}\right)^{n}, \qquad n \approx 4`} />
         <p>
-          A 30% reduction in calcium current therefore cuts release by about two thirds, not by 30%. Presynaptic inhibition is powerful
-          out of proportion to the size of the change in calcium that produces it.
+          A 30% reduction in calcium current therefore leaves release at about <M t={String.raw`0.7^4 \approx 0.24`} /> of control, a
+          fall of roughly three quarters rather than of 30%. Presynaptic inhibition is powerful out of proportion to the size of the
+          change in calcium that produces it.
         </p>
         <h3 className="sub">The postsynaptic consequence</h3>
         <p>
@@ -151,11 +152,11 @@ const sections: LessonSection[] = [
             response line of Eq. 4.4.
           </p>
           <p>
-            Untreated, with <M t="S = 2.5" /> and <M t="B = 37.6" />, the crossing lies at a tension of 40 mmHg and a ventilation of
-            6.2 L·min⁻¹. Suppress the response to a quarter of its slope and move the intercept to 47.6 mmHg, and the crossing moves to
-            about 55 mmHg with a ventilation of 4.5 L·min⁻¹. Ventilation has fallen by less than a third while the arterial tension has
-            risen by 15 mmHg. A respiratory rate that looks acceptable at the bedside is therefore entirely compatible with marked
-            hypercapnia, which is the argument for capnography rather than observation.
+            Untreated, with <M t="S = 2.5" /> and <M t="B = 37.6" />, the crossing lies at a tension of 40.1 mmHg and a ventilation of
+            6.2 L·min⁻¹. Suppress the slope to 0.7, a little over a quarter of control, and move the intercept to 47.6 mmHg, and the
+            crossing moves to 54.1 mmHg with a ventilation of 4.6 L·min⁻¹. Ventilation has fallen by about a quarter while the arterial
+            tension has risen by 14 mmHg. A respiratory rate that looks acceptable at the bedside is therefore entirely compatible with
+            marked hypercapnia, which is the argument for capnography rather than observation.
           </p>
         </Worked>
         <Box n="4.2" kind="Clinical correlate" title="Do not normalize the carbon dioxide you cannot afford to lose">
@@ -230,8 +231,9 @@ const sections: LessonSection[] = [
           One property deserves emphasis because it is examined and because it is clinically load-bearing: alpha-2 agonists do not
           produce the characteristic opioid depression of the carbon dioxide response. Respiratory rate and arterial tension are largely
           preserved at sedative doses, which is why dexmedetomidine is attractive for sedation in a patient whose airway is not secured.
-          This is a difference in receptor distribution, not in G protein, since the brainstem respiratory network does not carry
-          alpha-2 receptors in the way it carries mu receptors.
+          The difference therefore lies in where each receptor is expressed rather than in the G protein they share, although the
+          respiratory sparing of the alpha-2 agonists is better established as a clinical observation than as a settled account of
+          receptor distribution in the brainstem.
         </p>
       </>
     ),
@@ -300,7 +302,7 @@ const keyPoints = [
 const questions: QuestionData[] = [
   {
     id: 'rx4-cooperativity',
-    stem: <>An opioid reduces presynaptic calcium current by 30%. Transmitter release falls by about two thirds. What accounts for the disproportion?</>,
+    stem: <>An opioid reduces presynaptic calcium current by 30%. Transmitter release falls to roughly a quarter of control. What accounts for the disproportion?</>,
     options: [
       <>Release depends on calcium entry raised to a power of roughly four, so small changes in calcium are amplified.</>,
       <>The remaining calcium is buffered by calmodulin before it can reach the release sensor.</>,
@@ -311,8 +313,8 @@ const questions: QuestionData[] = [
     rationale: (
       <>
         Several calcium ions must bind the release sensor cooperatively, so <M t={String.raw`P_r \propto (g_{Ca})^4`} /> and a fall to 70%
-        of control gives <M t={String.raw`0.7^4 \approx 0.24`} />, close to a two-thirds reduction. B invents a buffering step that does
-        not carry the quantitative relationship. C is the wrong arm: the cAMP effect is slower and modulatory, and the figure in this
+        of control gives <M t={String.raw`0.7^4 \approx 0.24`} />, a reduction of roughly three quarters. B invents a buffering step that
+        does not carry the quantitative relationship. C is the wrong arm: the cAMP effect is slower and modulatory, and the figure in this
         lesson separates the two. D confuses a property of the receptor-to-response step with the calcium-to-release step; receptor
         reserve would shift the dose-response curve, not create a fourth-power dependence.
       </>

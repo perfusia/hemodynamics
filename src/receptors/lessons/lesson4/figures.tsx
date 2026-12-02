@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { occupancy } from '@/receptors/model/theory'
 import { ROLE, fmtFold } from '@/receptors/viz/anim'
-import { SynapseScene, synapseSteady } from '@/receptors/viz/GiScene'
+import { synapseSteady } from '@/receptors/model/synapse'
+import { SynapseScene } from '@/receptors/viz/GiScene'
 import { Figure, FigGrid } from '@/ui/Figure'
 import { Button, Chips, PanelLabel, Slider } from '@/ui/Controls'
 import { Readouts } from '@/ui/Readouts'
@@ -64,27 +65,27 @@ export function FigureSynapse() {
         </>
       }
     >
-      <FigGrid
-        asideWidth={320}
-        aside={
-          <>
-            <div>
-              <PanelLabel>Receptor</PanelLabel>
-              <Chips label="Receptor studied" value={target} onChange={setTarget} options={TARGETS} />
+      <div className="flex flex-col gap-5">
+        <SynapseScene
+          occupancy={occ} receptors={density / 100} ptx={ptx} bath={Math.max(0.04, (logA + 2.5) / 4.5)}
+          ligand={sel.ligand} receptor={sel.receptor} running={!paused}
+        />
+        <div className="flex flex-wrap gap-x-8 gap-y-5 border-t border-rule pt-4 font-sans">
+          <div className="min-w-0 flex-1 basis-[300px]">
+            <PanelLabel>Receptor</PanelLabel>
+            <Chips label="Receptor studied" value={target} onChange={setTarget} options={TARGETS} />
+            <div className="mt-4 flex flex-col gap-3">
+              <Slider
+                name={sel.ligand} value={logA} min={-2.5} max={2} step={0.05} onChange={setLogA}
+                format={fmtFold} unit={<>× K<sub>A</sub></>} scale={['0.003', '1', '100']}
+              />
+              <Slider
+                name="Receptors" value={density} min={10} max={100} step={1} onChange={setDensity}
+                format={(v) => String(Math.round(v))} unit="% of normal" scale={['10', '55', '100']}
+              />
             </div>
-            <div>
-              <PanelLabel>Agonist and receptor density</PanelLabel>
-              <div className="flex flex-col gap-3">
-                <Slider
-                  name={sel.ligand} value={logA} min={-2.5} max={2} step={0.05} onChange={setLogA}
-                  format={fmtFold} unit={<>× K<sub>A</sub></>} scale={['0.003', '1', '100']}
-                />
-                <Slider
-                  name="Receptors" value={density} min={10} max={100} step={1} onChange={setDensity}
-                  format={(v) => String(Math.round(v))} unit="% of normal" scale={['10', '55', '100']}
-                />
-              </div>
-            </div>
+          </div>
+          <div className="min-w-0 flex-1 basis-[420px]">
             <Readouts
               min={118}
               items={[
@@ -94,19 +95,14 @@ export function FigureSynapse() {
                 { k: 'POSTSYNAPTIC Vm', v: `${ss.vm.toFixed(0)}`, u: 'mV', ch: 'art' },
               ]}
             />
-            <p className="m-0 text-[14px] leading-[1.5] text-ink-2">
+            <p className="m-0 mt-3 text-[14px] leading-[1.5] text-ink-2">
               At rest the postsynaptic cell sits near {control.vm.toFixed(0)} mV, held depolarized by ongoing transmitter release. Lower
               the receptor density and the same agonist concentration moves it less, which is what tolerance looks like at a single
               synapse.
             </p>
-          </>
-        }
-      >
-        <SynapseScene
-          occupancy={occ} receptors={density / 100} ptx={ptx} bath={Math.max(0.04, (logA + 2.5) / 4.5)}
-          ligand={sel.ligand} receptor={sel.receptor} running={!paused}
-        />
-      </FigGrid>
+          </div>
+        </div>
+      </div>
     </Figure>
   )
 }
@@ -153,7 +149,8 @@ function operating(slope: number, b: number): { p: number; ve: number } {
 }
 
 const xAxis = { domain: [30, 65] as [number, number], step: 5, minor: 2.5, label: 'Arterial PCO₂ (mmHg)' }
-const yAxis = { domain: [0, 40] as [number, number], step: 10, minor: 5, label: 'Minute ventilation (L·min⁻¹)' }
+const VE_MAX = 40
+const yAxis = { domain: [0, VE_MAX] as [number, number], step: 10, minor: 5, label: 'Minute ventilation (L·min⁻¹)' }
 
 export function FigureCO2() {
   const [dose, setDose] = useState(40)
@@ -165,8 +162,11 @@ export function FigureCO2() {
   const ctrl = operating(S0, B0)
 
   const hyperbola = useMemo<[number, number][]>(() => PX.map((x) => [x, K_MET / x]), [])
-  const controlLine = useMemo<[number, number][]>(() => PX.map((x) => [x, Math.max(0, S0 * (x - B0))]), [])
-  const doseLine = useMemo<[number, number][]>(() => PX.map((x) => [x, Math.max(0, slope * (x - b))]), [slope, b])
+  // Clamped to the y-domain: the plot stops at 40 L/min and the rays would otherwise overrun it.
+  const clampV = (v: number) => Math.max(0, Math.min(VE_MAX, v))
+  const controlLine = useMemo<[number, number][]>(() => PX.map((x) => [x, clampV(S0 * (x - B0))]), [])
+  // Cheap enough to recompute each render, and the compiler cannot preserve a memo here.
+  const doseLine: [number, number][] = PX.map((x) => [x, clampV(slope * (x - b))])
 
   return (
     <Figure
@@ -204,10 +204,10 @@ export function FigureCO2() {
               />
             </div>
             <Readouts
-              min={118}
+              min={190}
               items={[
                 { k: 'SLOPE', v: fmt.d2(slope), u: 'L·min⁻¹·mmHg⁻¹', ch: 'flow' },
-                { k: 'APNOEIC THRESHOLD', v: fmt.d1(b), u: 'mmHg', ch: 'art' },
+                { k: 'APNOEIC THRESH.', v: fmt.d1(b), u: 'mmHg', ch: 'art' },
                 { k: 'STEADY PaCO₂', v: Number.isFinite(op.p) ? fmt.d1(op.p) : '–', u: 'mmHg', ch: 'art', delta: Number.isFinite(op.p) ? op.p - ctrl.p : undefined, deltaDigits: 1 },
                 { k: 'STEADY V̇E', v: Number.isFinite(op.ve) ? fmt.d1(op.ve) : '–', u: 'L·min⁻¹', ch: 'flow', delta: Number.isFinite(op.ve) ? op.ve - ctrl.ve : undefined, deltaDigits: 1 },
               ]}

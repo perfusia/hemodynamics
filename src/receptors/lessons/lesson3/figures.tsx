@@ -88,8 +88,9 @@ export function FigureGaba() {
             just below the resting potential, so chloride enters and the membrane is clamped near E<sub>Cl</sub> and away from
             threshold. Raise intracellular chloride, as in an immature neuron, and the same channel depolarizes. The curves show that a
             benzodiazepine and a barbiturate reach the same open probability by different routes: one raises opening frequency, the
-            other open duration. Only the barbiturate curve continues to climb once GABA is saturated, because at high concentration it
-            gates the channel directly.
+            other open duration. The difference appears at the left-hand end: with almost no GABA present the benzodiazepine curve sits at
+            zero, because a pure modulator has nothing to modulate, while the barbiturate curve is already well above it, because at
+            high dose it gates the channel directly. That is the structural reason one drug has a ceiling and the other does not.
           </>
         }
       >
@@ -128,13 +129,13 @@ export function FigureGaba() {
                 </div>
               </div>
               <Readouts
-                min={118}
+                min={126}
                 items={[
                   { k: <>E(Cl⁻)</>, v: fmt.i(eCl), u: 'mV', ch: 'ven' },
                   { k: 'DRIVING FORCE', v: fmt.i(vm - eCl), u: <>V<sub>m</sub> − E(Cl⁻), mV</> },
-                  { k: 'OPEN PROBABILITY', v: fmt.pct(pOpen), u: 'of channels', ch: 'flow' },
+                  { k: 'OPEN PROB.', v: fmt.pct(pOpen), u: 'of channels', ch: 'flow' },
                   { k: 'CURRENT', v: hyperpolarizing ? 'inward Cl⁻' : Math.abs(vm - eCl) < 0.5 ? 'none' : 'outward Cl⁻', u: hyperpolarizing ? 'hyperpolarizing' : Math.abs(vm - eCl) < 0.5 ? 'at equilibrium' : 'depolarizing', ch: hyperpolarizing ? 'ven' : 'art' },
-                  { k: 'OPENING FREQUENCY', v: `${fmt.d1(terms.freq)}×`, u: 'relative', ch: 'pa' },
+                  { k: 'OPENING FREQ.', v: `${fmt.d1(terms.freq)}×`, u: 'relative', ch: 'pa' },
                   { k: 'MEAN OPEN TIME', v: `${fmt.d1(terms.time)}×`, u: 'relative', ch: 'art' },
                 ]}
               />
@@ -273,11 +274,11 @@ export function FigureNmda() {
                 </div>
               </div>
               <Readouts
-                min={118}
+                min={190}
                 items={[
                   { k: 'BOTH SITES BOUND', v: fmt.pct(nmdaOccupancy(base)), u: 'of receptors', ch: 'flow' },
-                  { k: 'Mg²⁺ BLOCK RELIEVED', v: fmt.pct(relief), u: 'at this Vₘ', ch: 'pa' },
-                  { k: 'OPEN PROBABILITY', v: fmt.pct(open), u: 'of receptors', ch: 'ven' },
+                  { k: 'Mg²⁺ RELIEVED', v: fmt.pct(relief), u: 'at this Vₘ', ch: 'pa' },
+                  { k: 'OPEN PROB.', v: fmt.pct(open), u: 'of receptors', ch: 'ven' },
                   { k: 'OCCLUDED', v: fmt.pct(block), u: 'by ketamine', ch: 'art' },
                 ]}
               />
@@ -296,7 +297,7 @@ export function FigureNmda() {
             <Plot
               w={460} h={220}
               x={{ domain: [-100, 20], step: 20, minor: 10, label: <>Membrane potential (mV)</> }}
-              y={{ domain: [-1, 0.25], step: 0.25, label: 'Current (relative, inward negative)', fmt: (v) => v.toFixed(2) }}
+              y={{ domain: [-1, 0.5], step: 0.25, label: 'Current (relative, inward negative)', fmt: (v) => v.toFixed(2) }}
               label="Current against membrane potential for the NMDA receptor"
             >
               {(sx, sy) => (
@@ -380,7 +381,7 @@ export function FigureNmj() {
             occupied, then falls steeply over the next fifteen percentage points: this is receptor reserve from Lesson 1, measured at
             the junction by Paton and Waud. Two consequences follow. A single twitch is an insensitive monitor, since it is normal while
             most receptors are already blocked, and recovery of the twitch is not recovery of the junction. Train-of-four fade,
-            the lower trace, appears earlier because the blocker also occupies the presynaptic receptor that sustains transmitter
+            the lower trace, appears earlier, an effect usually attributed to blockade of the presynaptic receptor that sustains transmitter
             mobilization. Upregulated extrajunctional receptors enlarge the pool, so a given concentration occupies a smaller fraction
             and the patient resists non-depolarizing block.
           </>
@@ -437,7 +438,7 @@ export function FigureNmj() {
                   )}
                   {/* The flat region: the margin of safety. */}
                   <path d={`M${sx(0)} ${sy(100)}H${sx(onsetOcc * 100)}`} stroke={ROLE.agonist} strokeWidth={3} opacity={0.5} />
-                  <text x={sx(4)} y={sy(100) - 8} fontSize={11.5} fill={ROLE.agonist}>margin of safety</text>
+                  <text x={sx(onsetOcc * 100) - 6} y={sy(100) + 15} fontSize={11.5} fill={ROLE.agonist} textAnchor="end">margin of safety</text>
                   {!depolarizing && <text x={sx(97)} y={sy(44)} fontSize={11} fill={ROLE.ion} textAnchor="end">T4 (fade)</text>}
                   <text x={sx(97)} y={sy(66)} fontSize={11} fill={ROLE.antagonist} textAnchor="end">T1</text>
                   <path d={`M${sx(occ * 100)} ${sy(0)}V${sy(100)}`} stroke={ROLE.ink3} strokeWidth={1} strokeDasharray="3 3" />

@@ -1,5 +1,6 @@
 import { useCallback, useRef, type ReactNode } from 'react'
-import { CASCADE_DEFAULT, steady, step } from '@/receptors/model/cascade'
+import { CASCADE_DEFAULT, step } from '@/receptors/model/cascade'
+import { CA_INHIB, CA_POWER, GE_MAX, GK_MAX, potential } from '@/receptors/model/synapse'
 import { ROLE, ease, telegraph, useFrame, useVisible, type LigandKind } from './anim'
 import { Arrow, Bilayer, Channel, Drift, Flow, GProtein, Ligand, Region, Scene, Tag } from './kit'
 
@@ -12,56 +13,6 @@ import { Arrow, Bilayer, Channel, Drift, Flow, GProtein, Ligand, Region, Scene, 
  */
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
-
-/* ---------------------------------------------------------------------------
-   Physiology
-   ------------------------------------------------------------------------ */
-
-/** Maximal fractional reduction in presynaptic calcium current at full Gi. */
-const CA_INHIB = 0.7
-/** Cooperativity of transmitter release on calcium entry (Dodge & Rahamimoff). */
-const CA_POWER = 4
-/** GIRK conductance at full Gi, relative to the resting leak conductance. */
-const GK_MAX = 1.6
-/** Transmitter-driven excitatory conductance at control release, same units. */
-const GE_MAX = 1.2
-
-const E_LEAK = -65
-const E_K = -90
-const E_EXC = 0
-
-export interface SynapseState {
-  gi: number
-  camp: number
-  gCa: number
-  pr: number
-  gK: number
-  gE: number
-  /** Postsynaptic membrane potential, mV. */
-  vm: number
-}
-
-/** Membrane potential from three conductances in parallel with the leak. */
-function potential(gK: number, gE: number): number {
-  return (E_LEAK + gK * E_K + gE * E_EXC) / (1 + gK + gE)
-}
-
-/**
- * Steady state of the inhibitory synapse.
- *
- * `occupancy` is the fraction of receptors bound, `receptors` the receptor
- * density relative to normal, and `ptx` applies pertussis toxin, which
- * uncouples the receptor from Gi/Go entirely.
- */
-export function synapseSteady(occupancy: number, receptors: number, ptx: boolean): SynapseState {
-  const stimulus = ptx ? 0 : clamp01(occupancy)
-  const gi = steady({ ...CASCADE_DEFAULT, stimulus, receptors: Math.max(receptors, 0) }).g
-  const gCa = 1 - CA_INHIB * gi
-  const pr = Math.pow(gCa, CA_POWER)
-  const gK = GK_MAX * gi
-  const gE = GE_MAX * pr
-  return { gi, camp: 1 - gi, gCa, pr, gK, gE, vm: potential(gK, gE) }
-}
 
 /* ---------------------------------------------------------------------------
    Local drawing primitives
@@ -228,7 +179,7 @@ export function SynapseScene({
         <Drift n={8} level={1} box={{ x: 392, y: 62, w: 86, h: 110 }} t={t} shape="dot" color={ROLE.ink2} r={6} speed={0.35} seed={11} />
         <Tag x={436} y={54} size={11.5} weight={700} color={ROLE.ink2}>Vesicles</Tag>
 
-        <Receptor7TM x={100} yTop={PRE_MY} facing="down" bound={boundNow ? 'agonist' : null} act={s.rAct} label={receptor} sub="presynaptic" />
+        <Receptor7TM x={76} yTop={PRE_MY} facing="down" bound={boundNow ? 'agonist' : null} act={s.rAct} label={receptor} sub="presynaptic" />
         <GProtein x={165} y={170} act={s.gAct} family="i" dx={40} dy={0} />
         <MembraneEnzyme x={270} yTop={PRE_MY} act={s.camp} label="AC" />
         <Tag x={270} y={150} size={11} weight={500} color={ROLE.ink2}>Adenylyl cyclase</Tag>
@@ -239,13 +190,12 @@ export function SynapseScene({
         <Arrow from={[146, 182]} to={[336, 190]} color={ROLE.gprotein} width={1.5} inhibit bend={-54} opacity={0.2 + 0.8 * gi} />
         <Tag x={238} y={126} size={11} weight={700} color={ROLE.gprotein}>βγ</Tag>
         <Flow from={[360, 300]} to={[360, 150]} rate={gCa} t={t} n={8} color={ROLE.ion} r={3} seed={3} />
-        <Tag x={384} y={168} anchor="start" size={11.5} weight={700} color={ROLE.ion}>Ca²⁺</Tag>
 
         {/* Transmitter release */}
         <Flow from={[438, 240]} to={[424, 344]} rate={pr} t={t} n={9} color={ROLE.ink2} r={3.4} spread={14} seed={5} />
 
         {/* Cleft */}
-        <Region x={40} y={CLEFT_TOP + 20}>Synaptic cleft</Region>
+        <Region x={556} y={CLEFT_TOP + 26}>Synaptic cleft</Region>
         <Drift n={20} level={bath} box={{ x: 44, y: CLEFT_TOP + 28, w: 300, h: 72 }} t={t} kind="agonist" seed={1} />
         <Tag x={180} y={CLEFT_TOP + 20} anchor="start" size={12} color={ROLE.agonist}>{ligand}</Tag>
 
