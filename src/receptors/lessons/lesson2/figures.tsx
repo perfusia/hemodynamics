@@ -55,45 +55,42 @@ export function FigureCascades() {
           receptor to G protein to effector enzyme to second messenger to response, and both amplify at every step: a minority of
           occupied receptors drives a near-maximal effect. What differs is the output. Gq raises inositol trisphosphate and releases
           stored calcium, which constricts the vessel; Gs raises cyclic AMP and activates protein kinase A, which phosphorylates the
-          calcium handling proteins and strengthens contraction.
+          calcium handling proteins and strengthens contraction. The readouts give the steady state that the model settles to; the gauges
+          inside the drawing show the live value climbing toward it, so after a change in concentration the two agree only once the
+          cascade has equilibrated.
         </>
       }
     >
-      <FigGrid
-        asideWidth={280}
-        aside={
-          <>
-            <div>
-              <PanelLabel>Agonist concentration</PanelLabel>
-              <Slider
-                name={path === 'gq' ? 'Norepinephrine' : 'Dobutamine'} value={logA} min={-2.5} max={2} step={0.05}
-                onChange={setLogA} format={fmtFold} unit={<>× K<sub>A</sub></>} scale={['0.003', '1', '100']}
-              />
-            </div>
+      <div className="flex flex-col gap-5">
+        {path === 'gq' ? (
+          <GqScene occupancy={occ} bath={bathLevel(logA)} running={running} />
+        ) : (
+          <GsScene occupancy={occ} bath={bathLevel(logA)} running={running} />
+        )}
+        <div className="flex flex-wrap gap-x-8 gap-y-5 border-t border-rule pt-4 font-sans">
+          <div className="min-w-0 flex-1 basis-[260px]">
+            <PanelLabel>Agonist concentration</PanelLabel>
+            <Slider
+              name={path === 'gq' ? 'Norepinephrine' : 'Dobutamine'} value={logA} min={-2.5} max={2} step={0.05}
+              onChange={setLogA} format={fmtFold} unit={<>× K<sub>A</sub></>} scale={['0.003', '1', '100']}
+            />
+            <p className="m-0 mt-3 text-[14px] leading-[1.5] text-ink-2">
+              <b className="text-ink">Coupling.</b> {path === 'gq' ? COUPLING.a1.effect : COUPLING.b1.effect}
+            </p>
+          </div>
+          <div className="min-w-0 flex-1 basis-[420px]">
             <Readouts
               min={118}
               items={[
                 { k: 'OCCUPANCY', v: fmt.pct(occ), u: 'of receptors', ch: 'flow' },
                 { k: 'G PROTEIN ON', v: fmt.pct(ss.g), u: 'GTP-bound', ch: 'load' },
                 { k: path === 'gq' ? 'IP₃' : 'cAMP', v: fmt.pct(ss.m / mMax), u: 'of maximum', ch: 'pa' },
-                { k: path === 'gq' ? 'TENSION' : 'FORCE', v: fmt.pct(ss.response), u: 'of maximum', ch: 'art' },
+                { k: path === 'gq' ? 'TENSION' : 'FORCE', v: fmt.pct(ss.response), u: 'at steady state', ch: 'art' },
               ]}
             />
-            <div className="border-t border-rule pt-3">
-              <PanelLabel>Coupling</PanelLabel>
-              <p className="m-0 text-[14px] leading-[1.5] text-ink-2">
-                {path === 'gq' ? COUPLING.a1.effect : COUPLING.b1.effect}
-              </p>
-            </div>
-          </>
-        }
-      >
-        {path === 'gq' ? (
-          <GqScene occupancy={occ} bath={bathLevel(logA)} running={running} />
-        ) : (
-          <GsScene occupancy={occ} bath={bathLevel(logA)} running={running} />
-        )}
-      </FigGrid>
+          </div>
+        </div>
+      </div>
     </Figure>
   )
 }

@@ -75,7 +75,7 @@ export function GsScene({
     <div ref={ref}>
       <Scene w={W} h={H} label={`${ligand} at the ${receptorLabel} of a cardiac myocyte: the Gs pathway from receptor to contractile force`}>
         <Region x={14} y={18}>Extracellular</Region>
-        <Region x={14} y={MY + 52}>Myocyte cytosol</Region>
+        <Region x={14} y={MY + 52}>Cytosol</Region>
 
         <Drift n={28} level={bath} box={{ x: 8, y: 26, w: 400, h: MY - 48 }} t={t} kind={kind} seed={1} />
         <Tag x={286} y={30} anchor="start" size={12} color={ROLE[kind]}>{ligand}</Tag>
