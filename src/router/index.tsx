@@ -34,6 +34,11 @@ export const router = createBrowserRouter([
       { path: 'receptors/lessons/2', element: wait(<RxLesson2 />) },
       { path: 'receptors/lessons/3', element: wait(<RxLesson3 />) },
       { path: 'receptors/lessons/4', element: wait(<RxLesson4 />) },
+      // GitHub Pages serves 404.html for any unlisted path, which boots the app
+      // here. An unknown path inside a product lands on that product rather
+      // than the suite front door.
+      { path: 'hemodynamics/*', element: <Navigate to="/hemodynamics" replace /> },
+      { path: 'receptors/*', element: <Navigate to="/receptors" replace /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
