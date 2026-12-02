@@ -20,6 +20,7 @@ export const ROLE = {
   card: 'var(--color-card)',
   plate: 'var(--color-plate)',
   rule: 'var(--color-rule-2)',
+  curve: 'var(--color-curve)',
   grid: 'var(--color-grid-major)',
 } as const
 

@@ -23,15 +23,15 @@ export function Scene({ w, h, label, children }: { w: number; h: number; label: 
 /** Phospholipid bilayer: two leaflets of head groups with their tails facing in. */
 export function Bilayer({ x = 0, y, w, h = 36 }: { x?: number; y: number; w: number; h?: number }) {
   const id = useId().replace(/:/g, '')
-  const step = 11
-  const r = 3.4
+  const step = 13.5
+  const r = 4.2
   return (
     <g aria-hidden="true">
       <defs>
         <pattern id={`bl-${id}`} x={x} y={y} width={step} height={h} patternUnits="userSpaceOnUse">
-          <path d={`M${step / 2 - 1.6} ${r * 2}V${h / 2 - 1.5}M${step / 2 + 1.6} ${r * 2}V${h / 2 - 1.5}M${step / 2 - 1.6} ${h - r * 2}V${h / 2 + 1.5}M${step / 2 + 1.6} ${h - r * 2}V${h / 2 + 1.5}`} stroke={ROLE.rule} strokeWidth={0.9} fill="none" />
-          <circle cx={step / 2} cy={r + 0.5} r={r} fill={ROLE.plate} stroke={ROLE.rule} strokeWidth={0.9} />
-          <circle cx={step / 2} cy={h - r - 0.5} r={r} fill={ROLE.plate} stroke={ROLE.rule} strokeWidth={0.9} />
+          <path d={`M${step / 2 - 1.7} ${r * 2}V${h / 2 - 2}M${step / 2 + 1.7} ${r * 2}V${h / 2 - 2}M${step / 2 - 1.7} ${h - r * 2}V${h / 2 + 2}M${step / 2 + 1.7} ${h - r * 2}V${h / 2 + 2}`} stroke={ROLE.rule} strokeWidth={0.8} fill="none" opacity={0.55} />
+          <circle cx={step / 2} cy={r + 0.5} r={r} fill={ROLE.plate} stroke={ROLE.rule} strokeWidth={0.8} opacity={0.9} />
+          <circle cx={step / 2} cy={h - r - 0.5} r={r} fill={ROLE.plate} stroke={ROLE.rule} strokeWidth={0.8} opacity={0.9} />
         </pattern>
       </defs>
       <rect x={x} y={y} width={w} height={h} fill={`url(#bl-${id})`} />
@@ -183,16 +183,16 @@ export function Flow({
 export function MiniReceptor({
   x, y, h = 36, bound = null, active = false,
 }: { x: number; y: number; h?: number; bound?: LigandKind | null; active?: boolean }) {
-  const top = y - 11
+  const top = y - 13
   const col = active ? ROLE.agonist : ROLE.ink2
   return (
     <g>
       <path
-        d={`M${x - 8} ${top}V${top + 9}Q${x - 8} ${top + 15} ${x - 3.5} ${top + 15}V${y + h + 5}H${x + 3.5}V${top + 15}Q${x + 8} ${top + 15} ${x + 8} ${top + 9}V${top}`}
+        d={`M${x - 9.5} ${top}V${top + 10}Q${x - 9.5} ${top + 16} ${x - 4} ${top + 16}V${y + h + 5}H${x + 4}V${top + 16}Q${x + 9.5} ${top + 16} ${x + 9.5} ${top + 10}V${top}`}
         fill={ROLE.card} stroke={col} strokeWidth={active ? 2 : 1.4} strokeLinejoin="round"
       />
       <circle cx={x} cy={y + h + 8} r={3.2} fill={active ? ROLE.agonist : ROLE.card} stroke={col} strokeWidth={1.2} />
-      {bound && <Ligand x={x} y={top + 5.5} kind={bound} r={4.4} />}
+      {bound && <Ligand x={x} y={top + 6} kind={bound} r={4.8} />}
     </g>
   )
 }
@@ -377,7 +377,7 @@ export function ReceptorField({
   freeA: number; freeB?: number
   kindA?: LigandKind; kindB?: LigandKind; w?: number; h?: number; seed?: number; label: string
 }) {
-  const my = h - 78
+  const my = h - 74
   const states = fieldStates(n, t, rhoA, rhoB, pActive, seed)
   const pitch = (w - 40) / n
   return (
