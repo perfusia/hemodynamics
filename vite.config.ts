@@ -1,4 +1,3 @@
-import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -31,13 +30,4 @@ export default defineConfig({
   plugins: [temmlSurrogateFix(), react(), tailwindcss()],
   // Served through the plugin pipeline in development so the fix applies.
   optimizeDeps: { exclude: ['temml'] },
-  build: {
-    rolldownOptions: {
-      // nrs321/ is an unlisted class study page (titrate.icu/nrs321/); nothing in the main app links to it.
-      input: {
-        main: resolve(import.meta.dirname, 'index.html'),
-        nrs321: resolve(import.meta.dirname, 'nrs321/index.html'),
-      },
-    },
-  },
 })
