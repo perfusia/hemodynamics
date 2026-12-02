@@ -103,7 +103,7 @@ export function FigureSynapse() {
         }
       >
         <SynapseScene
-          occupancy={occ} receptors={density / 100} ptx={ptx} bath={ptx ? Math.max(0.04, (logA + 2.5) / 4.5) : Math.max(0.04, (logA + 2.5) / 4.5)}
+          occupancy={occ} receptors={density / 100} ptx={ptx} bath={Math.max(0.04, (logA + 2.5) / 4.5)}
           ligand={sel.ligand} receptor={sel.receptor} running={!paused}
         />
       </FigGrid>

@@ -207,7 +207,9 @@ const sections: LessonSection[] = [
           synaptic acetylcholine with an acetylcholinesterase inhibitor such as neostigmine shifts the competition back. Sugammadex
           works on an entirely different principle and should not be described as acting at the receptor at all. It is a modified
           gamma-cyclodextrin that encapsulates the steroidal blocker in plasma, lowering the free drug concentration so that the
-          molecule diffuses off the junction down its own gradient <Cite r={R3.bom2009} />.
+          molecule diffuses off the junction down its own gradient <Cite r={R3.bom2009} />. The comparative pharmacology of the
+          individual agents, including onset, duration, and organ-dependent elimination, is set out in the standard anesthesia texts{' '}
+          <Cite r={[RX.flood2022, RX.brunton2023]} />.
         </p>
         <p>
           <Term>Succinylcholine</Term> is not an antagonist at all but an agonist that resists hydrolysis by acetylcholinesterase. It
