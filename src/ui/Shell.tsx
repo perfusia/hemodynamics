@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Wordmark } from './Logo'
 import { useTheme, type ThemeChoice } from './themeContext'
-import { AVAILABLE } from '../lessons/registry'
+import { available } from './course'
+import { PRODUCTS, productAt } from '@/site/products'
 
 const GITHUB = 'https://github.com/perfusia/hemodynamics'
 
@@ -24,37 +25,52 @@ function ThemeToggle() {
   )
 }
 
+const navCls = (isActive: boolean) =>
+  `flex min-h-10 items-center gap-2 rounded px-3 text-[14px] font-semibold no-underline ${isActive ? 'bg-ink text-on-ink hover:text-on-ink' : 'text-ink-2 hover:text-ink'}`
+
 export function TopBar() {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  const { pathname } = useLocation()
+  const course = productAt(pathname)
+  const lessons = course ? available(course) : []
 
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-paper/95 backdrop-blur-sm print:static">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-[var(--gutter)] py-2.5 font-sans">
-        <Link to="/" className="no-underline hover:text-ink" aria-label="Titrate home">
-          <Wordmark />
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link to="/" className="no-underline hover:text-ink" aria-label="Titrate home">
+            <Wordmark />
+          </Link>
+          {course && (
+            <Link to={course.base} className="cond border-l border-rule-2 pl-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-2 no-underline">
+              {course.name}
+            </Link>
+          )}
+        </div>
 
-        <nav aria-label="Lessons" className="hidden items-center gap-1 xl:flex">
-          {AVAILABLE.map((l) => (
-            <NavLink
-              key={l.n}
-              to={l.path}
-              className={({ isActive }) =>
-                `flex min-h-10 items-center gap-2 rounded px-3 text-[14px] font-semibold no-underline ${isActive ? 'bg-ink text-on-ink hover:text-on-ink' : 'text-ink-2 hover:text-ink'}`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span className={`cond ${isActive ? 'opacity-70' : 'text-ink-3'}`}>{String(l.n).padStart(2, '0')}</span>
-                  {l.short}
-                </>
+        <nav aria-label={course ? `${course.name} lessons` : 'Products'} className="hidden items-center gap-1 xl:flex">
+          {course ? (
+            <>
+              {lessons.map((l) => (
+                <NavLink key={l.n} to={l.path} className={({ isActive }) => navCls(isActive)}>
+                  {({ isActive }) => (
+                    <>
+                      <span className={`cond ${isActive ? 'opacity-70' : 'text-ink-3'}`}>{String(l.n).padStart(2, '0')}</span>
+                      {l.short}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+              {course.extra && (
+                <NavLink to={course.extra.to} className={({ isActive }) => `ml-2 ${navCls(isActive)}`}>{course.extra.label}</NavLink>
               )}
-            </NavLink>
-          ))}
-          <NavLink to="/model" className={({ isActive }) => `ml-2 flex min-h-10 items-center rounded px-3 text-[14px] font-semibold no-underline ${isActive ? 'bg-ink text-on-ink hover:text-on-ink' : 'text-ink-2 hover:text-ink'}`}>
-            The model
-          </NavLink>
+            </>
+          ) : (
+            PRODUCTS.map((p) => (
+              <NavLink key={p.id} to={p.base} className={({ isActive }) => navCls(isActive)}>{p.name}</NavLink>
+            ))
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -67,14 +83,14 @@ export function TopBar() {
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               {open ? <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.6" /> : <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.6" />}
             </svg>
-            Lessons
+            {course ? 'Lessons' : 'Menu'}
           </button>
         </div>
       </div>
       {open && (
-        <nav id="mnav" aria-label="Lessons" className="border-t border-rule bg-paper px-[var(--gutter)] pt-2 pb-4 font-sans xl:hidden">
+        <nav id="mnav" aria-label="Menu" className="border-t border-rule bg-paper px-[var(--gutter)] pt-2 pb-4 font-sans xl:hidden">
           <ul className="m-0 flex list-none flex-col p-0">
-            {AVAILABLE.map((l) => (
+            {lessons.map((l) => (
               <li key={l.n}>
                 <NavLink to={l.path} onClick={close} className={({ isActive }) => `flex min-h-12 items-center gap-3 border-b border-rule text-[15.5px] no-underline ${isActive ? 'font-bold' : 'font-medium'}`}>
                   <span className="cond w-7 font-semibold text-ink-3">{String(l.n).padStart(2, '0')}</span>
@@ -82,11 +98,20 @@ export function TopBar() {
                 </NavLink>
               </li>
             ))}
-            <li>
-              <NavLink to="/model" onClick={close} className="flex min-h-12 items-center gap-3 text-[15.5px] font-medium no-underline">
-                <span className="w-7" />The model and its validation
-              </NavLink>
-            </li>
+            {course?.extra && (
+              <li>
+                <NavLink to={course.extra.to} onClick={close} className="flex min-h-12 items-center gap-3 border-b border-rule text-[15.5px] font-medium no-underline">
+                  <span className="w-7" />{course.extra.long}
+                </NavLink>
+              </li>
+            )}
+            {PRODUCTS.filter((p) => p.id !== course?.id).map((p) => (
+              <li key={p.id}>
+                <NavLink to={p.base} onClick={close} className="flex min-h-12 items-center gap-3 border-b border-rule text-[15.5px] font-medium no-underline">
+                  <span className="cond w-7 text-ink-3">→</span>Titrate {p.name}
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
       )}
@@ -99,10 +124,10 @@ export function Footer() {
     <footer className="border-t border-rule print:hidden">
       <div className="mx-auto flex max-w-[1360px] flex-wrap justify-between gap-x-10 gap-y-4 px-[var(--gutter)] pt-7 pb-10 font-sans text-[13.5px] text-ink-2">
         <p className="m-0 max-w-[62ch]">
-          Titrate is an educational model. It is not a medical device, and its output must not inform the care of any patient.
+          Titrate is an educational resource. It is not a medical device, and nothing in it should inform the care of any patient.
         </p>
         <div className="flex flex-wrap gap-x-5 gap-y-2">
-          <Link to="/model">The model</Link>
+          {PRODUCTS.map((p) => <Link key={p.id} to={p.base}>{p.name}</Link>)}
           <a href={GITHUB}>Source on GitHub</a>
           <span>MIT License</span>
           <span>Titrate, 2026</span>

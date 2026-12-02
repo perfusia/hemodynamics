@@ -1,11 +1,11 @@
 {
-  "name": "hemolab",
+  "name": "titrate",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && tsx scripts/routes.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run"
@@ -37,7 +37,7 @@
     "vite": "^8.0.10",
     "vitest": "^5.1.0"
   },
-  "description": "An open, interactive curriculum in cardiovascular physiology for anesthesia and critical care, driven by a closed-loop model of the circulation.",
+  "description": "Titrate: open, interactive curricula in the physiology and pharmacology of anesthesia and critical care.",
   "license": "MIT",
   "homepage": "https://titrate.icu"
 }

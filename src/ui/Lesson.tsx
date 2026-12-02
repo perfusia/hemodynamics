@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { LESSONS, type LessonMeta } from '../lessons/registry'
+import type { Course, LessonMeta } from './course'
 import { M } from './Math'
 import { RefList, type Ref } from './Cite'
 import { QuestionSet, type QuestionData } from './Question'
@@ -20,6 +20,7 @@ export interface NotationRow {
 }
 
 interface Props {
+  course: Course
   meta: LessonMeta
   objectives: ReactNode[]
   notation: NotationRow[]
@@ -70,17 +71,17 @@ function useReadProgress(ref: React.RefObject<HTMLElement | null>): number {
   return p
 }
 
-export function LessonPage({ meta, objectives, notation, sections, keyPoints, questions, refs }: Props) {
+export function LessonPage({ course, meta, objectives, notation, sections, keyPoints, questions, refs }: Props) {
   const tocIds = [...sections.map((s) => s.id), 'key-points', 'review', 'references']
   const active = useScrollSpy(tocIds)
   const articleRef = useRef<HTMLElement>(null)
   const progress = useReadProgress(articleRef)
   const [menu, setMenu] = useState(false)
-  const prev = LESSONS.find((l) => l.n === meta.n - 1 && l.available)
-  const next = LESSONS.find((l) => l.n === meta.n + 1 && l.available)
+  const prev = course.lessons.find((l) => l.n === meta.n - 1 && l.available)
+  const next = course.lessons.find((l) => l.n === meta.n + 1 && l.available)
   const activeSec = sections.find((s) => s.id === active)
 
-  useEffect(() => { document.title = `${meta.n}. ${meta.title} · Titrate` }, [meta])
+  useEffect(() => { document.title = `${meta.n}. ${meta.title} · Titrate ${course.name}` }, [meta, course])
 
   const toc = (
     <ol className="m-0 flex list-none flex-col gap-0.5 border-l border-rule p-0">
@@ -136,7 +137,7 @@ export function LessonPage({ meta, objectives, notation, sections, keyPoints, qu
 
         <header className="mb-10" style={{ maxWidth: 980 }}>
           <div className="label cond" style={{ color: 'var(--color-ink-3)', letterSpacing: '0.14em', fontWeight: 600 }}>
-            Lesson {meta.n} of {LESSONS.filter((l) => l.available).length} · {meta.kicker}
+            {course.name} · Lesson {meta.n} of {course.lessons.filter((l) => l.available).length} · {meta.kicker}
           </div>
           <h1 className="mt-4 mb-5 font-sans font-semibold leading-[1.04] tracking-[-0.025em]" style={{ fontSize: 'clamp(34px, 4.6vw, 56px)', maxWidth: '18ch', textWrap: 'balance' }}>
             {meta.title}
@@ -147,7 +148,7 @@ export function LessonPage({ meta, objectives, notation, sections, keyPoints, qu
             <span><b className="text-ink">Reading</b> {meta.minutes} min</span>
             <span><b className="text-ink">Figures</b> {meta.figures} interactive</span>
             <span><b className="text-ink">References</b> {refs.length}</span>
-            <span><b className="text-ink">Revised</b> November 2026</span>
+            <span><b className="text-ink">Revised</b> {course.revised}</span>
           </div>
         </header>
 
@@ -215,9 +216,9 @@ export function LessonPage({ meta, objectives, notation, sections, keyPoints, qu
               <span className="text-[17px] font-semibold">{next.n} · {next.title}</span>
             </Link>
           ) : (
-            <Link to="/model" className="flex min-h-11 flex-col gap-0.5 text-right no-underline">
-              <span className="label" style={{ fontSize: 12, color: 'var(--color-ink-3)' }}>Next</span>
-              <span className="text-[17px] font-semibold">The model and its validation</span>
+            <Link to={course.extra?.to ?? course.base} className="flex min-h-11 flex-col gap-0.5 text-right no-underline">
+              <span className="label" style={{ fontSize: 12, color: 'var(--color-ink-3)' }}>{course.extra ? 'Next' : 'Back to'}</span>
+              <span className="text-[17px] font-semibold">{course.extra?.long ?? `${course.name} contents`}</span>
             </Link>
           )}
         </nav>

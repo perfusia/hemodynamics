@@ -15,13 +15,13 @@ export function Mark({ size = 28, inverted = false }: { size?: number; inverted?
   )
 }
 
-export function Wordmark({ sub = true }: { sub?: boolean }) {
+export function Wordmark({ sub }: { sub?: string }) {
   return (
     <span className="flex items-center gap-2.5">
       <Mark />
       <span className="flex flex-col leading-none font-sans">
         <span className="text-[18.5px] font-bold tracking-[-0.01em]">Titrate</span>
-        {sub && <span className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-3 cond">Hemodynamics</span>}
+        {sub && <span className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-3 cond">{sub}</span>}
       </span>
     </span>
   )

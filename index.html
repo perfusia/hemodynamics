@@ -21,6 +21,11 @@
     <meta name="twitter:image" content="https://titrate.icu/og.png" />
     <title>Titrate · Cardiovascular physiology from first principles</title>
     <script>
+      // Version 2 links used hash routes (/#/lessons/2); fold them into the Hemodynamics paths.
+      if (location.hash.indexOf('#/') === 0) {
+        var r = location.hash.slice(1);
+        history.replaceState(null, '', '/hemodynamics' + (r === '/' ? '' : r));
+      }
       try {
         var t = localStorage.getItem('hemolab.theme');
         if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);

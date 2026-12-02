@@ -1,29 +1,39 @@
 import { Suspense, type ReactNode } from 'react'
-import { createHashRouter, Navigate } from 'react-router-dom'
-import App from '../App'
-import Home from '../pages/Home'
-import { Lesson1, Lesson2, Lesson3, Lesson4, Lesson5, ModelPage } from './lazy'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+import App from '@/App'
+import SuiteHome from '@/site/SuiteHome'
+import {
+  HemoHome, HemoLesson1, HemoLesson2, HemoLesson3, HemoLesson4, HemoLesson5, ModelPage,
+  RxHome, RxLesson1, RxLesson2, RxLesson3, RxLesson4,
+} from './lazy'
 
 const wait = (el: ReactNode) => (
   <Suspense fallback={<div className="mx-auto max-w-[1360px] px-[var(--gutter)] py-24 font-sans text-ink-3">Loading…</div>}>{el}</Suspense>
 )
 
 /**
- * Hash routing keeps deep links working on GitHub Pages, which has no
- * server-side rewrites. Lesson paths are unchanged from version 1.
+ * Path routing. GitHub Pages has no server-side rewrites, so the build writes
+ * a copy of index.html at every route listed here (scripts/routes.ts); keep
+ * the two in step. Version 2 hash links are redirected in index.html.
  */
-export const router = createHashRouter([
+export const router = createBrowserRouter([
   {
     path: '/',
     element: <App />,
     children: [
-      { index: true, element: <Home /> },
-      { path: 'lessons/1', element: wait(<Lesson1 />) },
-      { path: 'lessons/2', element: wait(<Lesson2 />) },
-      { path: 'lessons/3', element: wait(<Lesson3 />) },
-      { path: 'lessons/4', element: wait(<Lesson4 />) },
-      { path: 'lessons/5', element: wait(<Lesson5 />) },
-      { path: 'model', element: wait(<ModelPage />) },
+      { index: true, element: <SuiteHome /> },
+      { path: 'hemodynamics', element: wait(<HemoHome />) },
+      { path: 'hemodynamics/lessons/1', element: wait(<HemoLesson1 />) },
+      { path: 'hemodynamics/lessons/2', element: wait(<HemoLesson2 />) },
+      { path: 'hemodynamics/lessons/3', element: wait(<HemoLesson3 />) },
+      { path: 'hemodynamics/lessons/4', element: wait(<HemoLesson4 />) },
+      { path: 'hemodynamics/lessons/5', element: wait(<HemoLesson5 />) },
+      { path: 'hemodynamics/model', element: wait(<ModelPage />) },
+      { path: 'receptors', element: wait(<RxHome />) },
+      { path: 'receptors/lessons/1', element: wait(<RxLesson1 />) },
+      { path: 'receptors/lessons/2', element: wait(<RxLesson2 />) },
+      { path: 'receptors/lessons/3', element: wait(<RxLesson3 />) },
+      { path: 'receptors/lessons/4', element: wait(<RxLesson4 />) },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { ThemeProvider } from './ui/theme'
-import { Footer, TopBar } from './ui/Shell'
+import { ThemeProvider } from '@/ui/theme'
+import { Footer, TopBar } from '@/ui/Shell'
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()

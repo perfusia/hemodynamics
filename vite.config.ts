@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath, URL } from 'node:url'
 
 /**
  * temml builds its lexer regex from a string concatenation that contains lone
@@ -27,6 +28,7 @@ function temmlSurrogateFix(): Plugin {
 
 export default defineConfig({
   base: '/',
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [temmlSurrogateFix(), react(), tailwindcss()],
   // Served through the plugin pipeline in development so the fix applies.
   optimizeDeps: { exclude: ['temml'] },
