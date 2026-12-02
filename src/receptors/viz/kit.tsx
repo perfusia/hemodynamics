@@ -183,16 +183,29 @@ export function Flow({
 export function MiniReceptor({
   x, y, h = 36, bound = null, active = false,
 }: { x: number; y: number; h?: number; bound?: LigandKind | null; active?: boolean }) {
-  const top = y - 13
+  const top = y - 7
+  const bot = y + h + 4
   const col = active ? ROLE.agonist : ROLE.ink2
+  // A parallel-sided protein body spanning the bilayer, with a binding cleft
+  // cut into the extracellular face and a rounded cytosolic end. Parallel
+  // rather than tapered, so it reads as a receptor embedded in the membrane
+  // rather than as a vessel standing on it.
+  const body = [
+    `M${x - 10} ${bot - 5}`,
+    `Q${x - 10} ${bot} ${x - 5} ${bot}`,
+    `L${x + 5} ${bot}`,
+    `Q${x + 10} ${bot} ${x + 10} ${bot - 5}`,
+    `L${x + 10} ${top}`,
+    `L${x + 5.8} ${top}`,
+    `Q${x + 5.2} ${top + 5.4} ${x} ${top + 5.6}`,
+    `Q${x - 5.2} ${top + 5.4} ${x - 5.8} ${top}`,
+    `L${x - 10} ${top}`,
+    'Z',
+  ].join('')
   return (
     <g>
-      <path
-        d={`M${x - 9.5} ${top}V${top + 10}Q${x - 9.5} ${top + 16} ${x - 4} ${top + 16}V${y + h + 5}H${x + 4}V${top + 16}Q${x + 9.5} ${top + 16} ${x + 9.5} ${top + 10}V${top}`}
-        fill={ROLE.card} stroke={col} strokeWidth={active ? 2 : 1.4} strokeLinejoin="round"
-      />
-      <circle cx={x} cy={y + h + 8} r={3.2} fill={active ? ROLE.agonist : ROLE.card} stroke={col} strokeWidth={1.2} />
-      {bound && <Ligand x={x} y={top + 6} kind={bound} r={4.8} />}
+      <path d={body} fill={ROLE.card} stroke={col} strokeWidth={active ? 2 : 1.4} strokeLinejoin="round" />
+      {bound && <Ligand x={x} y={top + 2} kind={bound} r={4.8} />}
     </g>
   )
 }
