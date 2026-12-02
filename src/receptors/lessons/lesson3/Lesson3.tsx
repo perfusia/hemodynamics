@@ -87,13 +87,17 @@ const sections: LessonSection[] = [
         <p>
           Fluctuation analysis showed that diazepam and pentobarbital potentiate GABA by acting on different factors of that product:
           the benzodiazepine increases the frequency of openings, while the barbiturate prolongs them{' '}
-          <Cite r={R3.study1981} />. Because the two enter as a product, each can produce the same open probability, which is why
-          Figure 3.1 shows the curves crossing rather than separating.
+          <Cite r={R3.study1981} />. The two enter as a product, so either route raises open probability, but they are not
+          interchangeable, and Figure 3.1 shows where they part company. A benzodiazepine raises the frequency of openings by making a
+          given concentration of GABA act like a larger one, which shifts the curve to the left. A barbiturate holds each opening
+          longer, which lifts the curve itself.
         </p>
         <p>
-          The clinically important asymmetry lies at the top of the dose range. A benzodiazepine is a pure modulator: with no GABA bound
-          it does nothing, so its effect is bounded by the amount of transmitter present. This <Term>ceiling</Term> is the structural
-          reason benzodiazepine overdose is comparatively survivable. A barbiturate retains that modulatory action at low concentration
+          The clinically important asymmetry lies at the top of the dose range. A benzodiazepine is a pure modulator, and it is bounded
+          at both ends of the transmitter axis: with no GABA bound it does nothing, and with GABA saturating there is nothing left to
+          potentiate, because the channel is already opening as often as GABA can make it. Its curve therefore runs into the
+          unmodulated one and stops. This <Term>ceiling</Term> is the structural reason benzodiazepine overdose is comparatively
+          survivable. A barbiturate retains that modulatory action at low concentration
           but at higher concentration gates the channel directly, with no GABA required, so its dose-response curve has no such bound
           and continues upward into apnea. Propofol and etomidate are also positive allosteric modulators that gate directly at high
           concentration, but they bind at transmembrane β-subunit sites distinct from the benzodiazepine site at the α-γ interface{' '}
@@ -137,8 +141,10 @@ const sections: LessonSection[] = [
         </p>
         <p>
           Multiplying a linear driving force by this voltage-dependent relief produces the receptor's characteristic current-voltage
-          relation, which has a <Term>region of negative slope conductance</Term> between roughly −70 and −30 mV: depolarizing the
-          membrane there increases the inward current, because relief of the block outruns the shrinking driving force. The receptor
+          relation, which has a <Term>region of negative slope conductance</Term>: depolarizing the membrane increases the inward
+          current, because relief of the block outruns the shrinking driving force. Formally the slope is negative from very negative
+          potentials all the way up to about −25 mV, where the current peaks and the falling driving force takes over; the effect is
+          most visible between roughly −70 and −30 mV, which is why that is the range usually quoted. The receptor
           therefore conducts only when presynaptic release and postsynaptic depolarization coincide, and because the channel is
           permeable to calcium as well as sodium, that coincidence is reported to the cell as a calcium signal rather than as charge
           alone.
@@ -225,8 +231,13 @@ const sections: LessonSection[] = [
           <p>
             After a burn, denervation, prolonged immobility, or critical illness, the muscle membrane expresses extrajunctional α₂βγδ
             receptors across its surface rather than only at the endplate <Cite r={R3.martyn2006} />. Two opposite consequences follow
-            from one change. The receptor pool is larger, so a given concentration of a non-depolarizing blocker occupies a smaller
-            fraction of it, and the patient is <b>resistant</b>, which Figure 3.3 shows as a rightward shift of the whole curve. But
+            from one change. Take care with the reason for the first. A competitive blocker occupies a fraction of the receptors set by
+            its own concentration relative to its dissociation constant, and that fraction does not change when the number of receptors
+            changes: doubling the pool does not halve the fraction occupied. What changes is the arithmetic of the margin of safety. At
+            any given fraction occupied, a larger pool leaves a larger <i>absolute number</i> of receptors free, so the endplate
+            potential still clears threshold at occupancies that would have abolished the twitch in a normal junction. The blocker must
+            therefore be pushed to a higher fractional occupancy, which takes more drug, and the patient is <b>resistant</b>. Figure 3.3
+            shows this as the upregulated curve lying above the normal one at every occupancy. But
             succinylcholine now opens a far larger number of channels spread over the whole fiber, and each one leaks potassium, so the
             same dose can produce a <b>life-threatening hyperkalemia</b>. The immature subtype's longer open time makes the efflux worse
             still.
@@ -386,8 +397,10 @@ const questions: QuestionData[] = [
     answer: 0,
     rationale: (
       <>
-        Upregulation of extrajunctional α₂βγδ receptors enlarges the receptor pool, so a given concentration of a non-depolarizing
-        agent occupies a smaller fraction and more drug is required: resistance. The same upregulation means succinylcholine opens a far
+        Upregulation of extrajunctional α₂βγδ receptors enlarges the receptor pool. The fraction a competitive blocker occupies at a
+        given concentration is unchanged by that, but the same fraction now leaves more receptors free in absolute number, so the
+        endplate still reaches threshold and the blocker has to be driven to a higher occupancy: more drug is required, which is
+        resistance. The same upregulation means succinylcholine opens a far
         greater number of channels over the whole fiber, each leaking potassium, so hyperkalemic arrest becomes a genuine risk and the
         drug should be avoided. B reverses the non-depolarizing prediction. C is correct on resistance but recommends exactly the drug
         that is contraindicated. D is wrong on both counts, since the change is receptor proliferation rather than junctional failure.

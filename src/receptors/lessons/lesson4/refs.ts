@@ -54,6 +54,13 @@ export const R4 = {
     title: 'The alpha-2 adrenoceptor agonist dexmedetomidine converges on an endogenous sleep-promoting pathway to exert its sedative effects',
     container: 'Anesthesiology', volume: '98', issue: '2', pages: '428–436',
   },
+  hsu2004: {
+    key: 'hsu2004', kind: 'article',
+    authors: 'Hsu, Y.-W., Cortinez, L. I., Robertson, K. M., Keifer, J. C., Sum-Ping, S. T., Moretti, E. W., Young, C. C., Wright, D. R., MacLeod, D. B., & Somma, J.',
+    short: 'Hsu et al.', year: '2004',
+    title: 'Dexmedetomidine pharmacodynamics: Part I: Crossover comparison of the respiratory effects of dexmedetomidine and remifentanil in healthy volunteers',
+    container: 'Anesthesiology', volume: '101', issue: '5', pages: '1066–1076', doi: '10.1097/00000542-200411000-00005',
+  },
   ebert2000: {
     key: 'ebert2000', kind: 'article', authors: 'Ebert, T. J., Hall, J. E., Barney, J. A., Uhrich, T. D., & Colinco, M. D.', short: 'Ebert et al.', year: '2000',
     title: 'The effects of increasing plasma concentrations of dexmedetomidine in humans',
@@ -63,6 +70,6 @@ export const R4 = {
 
 export const L4_REFS: Ref[] = [
   R4.correasales1992, R4.dahan2010, R4.dodge1967, R4.ebert2000, R4.kliewer2020, R4.nelson2003,
-  R4.pattinson2008, R4.raehal2005, R4.read1967, R4.williams1982,
+  R4.hsu2004, R4.pattinson2008, R4.raehal2005, R4.read1967, R4.williams1982,
   RX.brunton2023, RX.flood2022, RX.gilman1987,
 ]

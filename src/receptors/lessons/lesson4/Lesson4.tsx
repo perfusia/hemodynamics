@@ -26,7 +26,7 @@ const notation: NotationRow[] = [
   { sym: String.raw`V_m`, def: 'postsynaptic membrane potential', unit: 'mV' },
   { sym: String.raw`E_K`, def: 'potassium equilibrium potential', unit: 'mV' },
   { sym: String.raw`S`, def: 'slope of the ventilatory response to carbon dioxide', unit: 'L·min⁻¹·mmHg⁻¹' },
-  { sym: String.raw`B`, def: 'extrapolated x-intercept, the apnoeic threshold', unit: 'mmHg' },
+  { sym: String.raw`B`, def: 'extrapolated x-intercept of the response line', unit: 'mmHg' },
 ]
 
 const sections: LessonSection[] = [
@@ -138,10 +138,21 @@ const sections: LessonSection[] = [
         </p>
         <Eq n="4.4" ruled t={String.raw`\dot V_E = S\,(\mathrm{Pa_{CO_2}} - B)`} />
         <p>
-          with a slope <M t="S" /> of roughly 2 to 3 L·min⁻¹·mmHg⁻¹ in a healthy adult and an extrapolated intercept <M t="B" /> a few
-          millimetres of mercury below the resting arterial tension. An opioid flattens <M t="S" /> and moves <M t="B" /> to the right.
-          The second of those changes is the dangerous one, because <M t="B" /> approximates the <Term>apnoeic threshold</Term>: the
-          tension below which rhythmic breathing stops.
+          with a slope <M t="S" /> of roughly 2 to 3 L·min⁻¹·mmHg⁻¹ in a healthy adult, though the range across individuals is wide,
+          something like 1 to 6, so treat 2.5 as a representative figure and not a constant. <M t="B" /> is the extrapolated
+          x-intercept, a few millimetres of mercury below the resting arterial tension. An opioid flattens <M t="S" /> and moves{' '}
+          <M t="B" /> to the right, and the second of those changes is the dangerous one.
+        </p>
+        <p>
+          <M t="B" /> is worth a word of care, because it is routinely treated as the <Term>apnoeic threshold</Term>, the tension below
+          which rhythmic breathing stops. It is not the same thing. <M t="B" /> is an extrapolation past the end of the measured data:
+          a rebreathing study records the rising limb, and the line is then extended to where it would cross zero
+          ventilation.<Note>An awake subject does not stop breathing on reaching that extrapolated tension, because wakefulness itself
+          supplies a drive that owes nothing to chemoreception. The apnoeic threshold is a property of the sleeping or anaesthetised
+          state, and measuring it requires taking the subject there.</Note> The measured apnoeic threshold sits only about 2 to
+          5 mmHg below the eupnoeic tension and depends on the state of arousal. So <M t="B" /> is best read as an estimate of the
+          apnoeic threshold in a sedated patient, and it is the direction it moves, rather than its exact value, that matters at the
+          bedside.
         </p>
         <FigureCO2 />
         <Worked n="4.2" title="Why the patient looks as though they are breathing adequately">
@@ -161,10 +172,12 @@ const sections: LessonSection[] = [
         </Worked>
         <Box n="4.2" kind="Clinical correlate" title="Do not normalize the carbon dioxide you cannot afford to lose">
           <p>
-            If an opioid has moved the apnoeic threshold to 48 mmHg, then a patient sitting at 52 mmHg is breathing on a margin of
-            4 mmHg. Assisting their ventilation down to a textbook 40 mmHg removes the only remaining stimulus and produces apnoea, and
-            the same arithmetic explains why a patient who was breathing in the recovery room stops when a second depressant is added.
-            Sedative-hypnotics flatten the slope by a separate mechanism, so the combination is more than additive in practice.
+            If an opioid has pushed the intercept out to 48 mmHg in a sedated patient, then a patient sitting at 52 mmHg is breathing on
+            a margin of about 4 mmHg. Assisting their ventilation down to a textbook 40 mmHg removes the only remaining stimulus and
+            produces apnoea, and the same arithmetic explains why a patient who was breathing in the recovery room stops when a second
+            depressant is added. Sedative-hypnotics flatten the slope by a separate mechanism, and the penalty they add grows with the
+            opioid already present, so the combination is more than additive in practice. Add the benzodiazepine in Figure 4.2 at a low
+            opioid dose and then at a high one, and compare how much each addition costs.
           </p>
         </Box>
         <h3 className="sub">Tolerance, dependence, and the question of bias</h3>
@@ -229,11 +242,22 @@ const sections: LessonSection[] = [
         </p>
         <p>
           One property deserves emphasis because it is examined and because it is clinically load-bearing: alpha-2 agonists do not
-          produce the characteristic opioid depression of the carbon dioxide response. Respiratory rate and arterial tension are largely
-          preserved at sedative doses, which is why dexmedetomidine is attractive for sedation in a patient whose airway is not secured.
-          The difference therefore lies in where each receptor is expressed rather than in the G protein they share, although the
-          respiratory sparing of the alpha-2 agonists is better established as a clinical observation than as a settled account of
-          receptor distribution in the brainstem.
+          produce the characteristic opioid depression of the carbon dioxide response. In the crossover study that established this,
+          dexmedetomidine and remifentanil were given to healthy volunteers at sedating doses, and where remifentanil depressed
+          ventilation and produced apnoea, dexmedetomidine did not; respiratory rate rose and the apnoea-hypopnoea index fell{' '}
+          <Cite r={R4.hsu2004} />. The difference lies in where each receptor is expressed rather than in the G protein they share,
+          although the respiratory sparing of the alpha-2 agonists is better established as a clinical observation than as a settled
+          account of receptor distribution in the brainstem.
+        </p>
+        <p>
+          Sparing is not immunity, and the qualifications matter more than the headline for anyone who will sedate a patient whose
+          airway is not secured. Dexmedetomidine produces a dose-dependent rise in arterial carbon dioxide, it increases upper-airway
+          collapsibility so that obstruction rather than central depression becomes the failure mode, and the hypoxic ventilatory
+          response is blunted even where the hypercapnic one is preserved. Most importantly, the sparing does not survive
+          company.<Note>Given alongside an opioid, dexmedetomidine potentiates opioid-induced respiratory depression rather than
+          offsetting it. The sedation is also arousable, which can make a patient look safer on examination than their gas exchange
+          is.</Note> Read the property as a favourable profile that still requires monitoring, not as a drug that cannot obstruct or
+          hypoventilate.
         </p>
       </>
     ),

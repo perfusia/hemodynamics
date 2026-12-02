@@ -27,7 +27,17 @@ const E_EXC = 0
 
 export interface SynapseState {
   gi: number
+  /**
+   * Cyclic AMP as a fraction of what a maximally driven cyclase would make.
+   * This is the absolute quantity, not the fall relative to this cell's own
+   * baseline: the point of the Gi alpha arm is that inhibiting an enzyme only
+   * removes as much product as that enzyme was making, so the same fractional
+   * inhibition is a large absolute fall against a driven cyclase and a
+   * negligible one against a quiet cyclase.
+   */
   camp: number
+  /** cAMP as a fraction of this cell's own resting level. */
+  campRelative: number
   gCa: number
   pr: number
   gK: number
@@ -46,14 +56,17 @@ export function potential(gK: number, gE: number): number {
  *
  * `occupancy` is the fraction of receptors bound, `receptors` the receptor
  * density relative to normal, and `ptx` applies pertussis toxin, which
- * uncouples the receptor from Gi/Go entirely.
+ * uncouples the receptor from Gi/Go entirely. `drive` is the background
+ * activity of adenylyl cyclase, set by whatever Gs-coupled tone the cell is
+ * under; it governs how much absolute cAMP there is to remove.
  */
-export function synapseSteady(occupancy: number, receptors: number, ptx: boolean): SynapseState {
+export function synapseSteady(occupancy: number, receptors: number, ptx: boolean, drive = 0.5): SynapseState {
   const stimulus = ptx ? 0 : clamp01(occupancy)
   const gi = steady({ ...CASCADE_DEFAULT, stimulus, receptors: Math.max(receptors, 0) }).g
   const gCa = 1 - CA_INHIB * gi
   const pr = Math.pow(gCa, CA_POWER)
   const gK = GK_MAX * gi
   const gE = GE_MAX * pr
-  return { gi, camp: 1 - gi, gCa, pr, gK, gE, vm: potential(gK, gE) }
+  const d = clamp01(drive)
+  return { gi, camp: d * (1 - gi), campRelative: 1 - gi, gCa, pr, gK, gE, vm: potential(gK, gE) }
 }

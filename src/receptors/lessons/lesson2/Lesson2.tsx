@@ -157,8 +157,8 @@ const sections: LessonSection[] = [
           results by adjusting rate in the opposite direction, with a gain that general anesthesia blunts.
         </p>
         <p>
-          Three familiar examples show how much work the reflex does. <b>Phenylephrine</b> has no cardiac activity at all, yet it slows
-          the heart: it raises pressure, and the reflex answers. <b>Isoproterenol</b> raises rate twice over, once directly at
+          Three familiar examples show how much work the reflex does. <b>Phenylephrine</b> has no β activity, so nothing acts directly
+          on rate, yet it slows the heart: it raises pressure, and the reflex answers. <b>Isoproterenol</b> raises rate twice over, once directly at
           β<sub>1</sub> and again reflexly as β<sub>2</sub>-mediated vasodilation drops diastolic pressure. <b>Dobutamine</b> raises
           output while mildly lowering resistance, so the measured pressure may barely move even though the drug is working exactly as
           intended; judging it by pressure alone invites the conclusion that it has failed.

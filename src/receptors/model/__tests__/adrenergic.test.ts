@@ -100,7 +100,49 @@ describe('adrenergic profiles', () => {
     expect(Object.keys(m.at)).toHaveLength(0)
     const e = directEffects(m, 1)
     expect(e.inotropy).toBeGreaterThan(1.4)
-    expect(e.tone).toBeLessThan(0.75)
+    expect(e.tone).toBeLessThan(0.8)
+    // PDE3 inhibition raises rate as well as force.
+    expect(e.chronotropy).toBeGreaterThan(1.1)
+  })
+
+  it('a pure vasoconstrictor lowers cardiac output', () => {
+    // Afterload opposes ejection. A model without that term reports
+    // phenylephrine and vasopressin raising output, which is backwards.
+    for (const id of ['phenylephrine', 'vasopressin']) {
+      const e = directEffects(byId(id), 1)
+      expect(e.tone).toBeGreaterThan(1.3)
+      expect(flowIndex(e)).toBeLessThan(1)
+    }
+  })
+
+  it('output still rises when inotropy outweighs the rise in afterload', () => {
+    for (const id of ['dobutamine', 'isoproterenol', 'epinephrine', 'milrinone']) {
+      expect(flowIndex(directEffects(byId(id), 1))).toBeGreaterThan(1.1)
+    }
+  })
+
+  it('dose changes the character of epinephrine and dopamine, not just its size', () => {
+    // The whole point of separate per-receptor potencies: at a low fraction of
+    // the range the beta effects dominate and resistance falls, and only at a
+    // higher fraction does alpha-1 overtake them. A model that scales every
+    // receptor by one dose scalar cannot show this.
+    for (const id of ['epinephrine', 'dopamine']) {
+      const low = directEffects(byId(id), 0.08)
+      const high = directEffects(byId(id), 1)
+      expect(low.tone).toBeLessThan(1)
+      expect(high.tone).toBeGreaterThan(1)
+      // Contractility is already well engaged while resistance is still falling.
+      expect(low.inotropy).toBeGreaterThan(1.1)
+    }
+  })
+
+  it('a drug with one receptor keeps its character at every dose', () => {
+    // Phenylephrine has nothing to shift between, so its profile only grows.
+    const ratio = (d: number) => {
+      const e = directEffects(byId('phenylephrine'), d)
+      return (e.tone - 1) / (e.venous - 1)
+    }
+    expect(ratio(0.1)).toBeCloseTo(ratio(1), 6)
   })
 
   it('vasopressin constricts with no adrenergic activity', () => {

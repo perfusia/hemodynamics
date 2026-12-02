@@ -157,7 +157,7 @@ export function FigureEfficacy() {
       actions={<Button small onClick={() => { setId('full'); setReserve(100) }}>Reset</Button>}
       caption={
         <>
-          Response curves from the operational model (Eq. 1.4) for four agonists with identical affinity (K<sub>A</sub> = 1) that
+          Response curves from the operational model (Eq. 1.3) for four agonists with identical affinity (K<sub>A</sub> = 1) that
           differ only in efficacy, τ. Efficacy sets the ceiling; because the tissue amplifies, it also shifts potency. The grey curve is
           occupancy. A high-efficacy agonist reaches a half-maximal response at about 1% occupancy, the gap called receptor reserve, and
           responds to irreversible receptor loss by shifting right before its maximum falls. A partial agonist has no reserve to spend,
@@ -192,8 +192,9 @@ export function FigureEfficacy() {
               ]}
             />
             <p className="m-0 text-[14px] leading-[1.5] text-ink-2">
-              Lower the receptors remaining and watch which curve moves and which one falls. This is the difference between
-              fentanyl and buprenorphine in a patient whose receptors are already occupied.
+              Lower the receptors remaining and watch which curve moves and which one falls. The slider removes receptors rather than
+              occupying them, which is the Furchgott experiment and not competition: a high-efficacy agonist spends its reserve and
+              shifts right, while a partial agonist has none to spend and loses its ceiling at once.
             </p>
           </>
         }
@@ -262,11 +263,19 @@ export function FigureAntagonism() {
     mode === 'competitive' ? responseCompetitive(a, FULL, b, 1)
       : mode === 'irreversible' ? response(a, { ...FULL, tau: FULL.tau / (1 + b) })
         : responseTwo(a, FULL, b, PARTIAL)
+  // Irreversible inactivation needs two different fractions, and conflating
+  // them is easy. The surviving fraction is 1/(1 + [B]/K_B); the agonist then
+  // occupies occupancy(a) OF THOSE SURVIVORS, which is what the readout
+  // reports. The membrane drawing needs the share of the original pool
+  // instead, so it takes the product. The inactivated fraction does not depend
+  // on agonist at all.
+  const left = 1 / (1 + b)
+  const occAofLeft = occupancy(a, 1)
   const occA =
     mode === 'partial' ? occupancyTwo(a, 1, b, 1).a
       : mode === 'competitive' ? occupancyCompetitive(a, 1, b, 1)
-        : occupancy(a, 1) / (1 + b)
-  const occB = mode === 'irreversible' ? occupancy(a, 1) * (1 - 1 / (1 + b)) : occupancyTwo(a, 1, b, 1).p
+        : occAofLeft * left
+  const occB = mode === 'irreversible' ? 1 - left : occupancyTwo(a, 1, b, 1).p
   const kindB = mode === 'partial' ? 'partial' : 'antagonist'
 
   return (
@@ -313,10 +322,14 @@ export function FigureAntagonism() {
                   mode === 'competitive'
                     ? { k: 'DOSE RATIO', v: `${fmt.d1(doseRatio(b, 1))}×`, u: 'rightward shift' }
                     : mode === 'irreversible'
-                      ? { k: 'RECEPTORS LEFT', v: fmt.pct(1 / (1 + b)), u: 'not inactivated' }
+                      ? { k: 'MAX RESPONSE', v: fmt.pct(emax({ ...FULL, tau: FULL.tau / (1 + b) })), u: 'ceiling now' }
                       : { k: 'CEILING', v: fmt.pct(emax(PARTIAL)), u: 'partial agonist' },
-                  { k: 'AGONIST BOUND', v: fmt.pct(occA), u: 'of receptors', ch: 'flow' },
-                  { k: 'BLOCKER BOUND', v: fmt.pct(occB), u: 'of receptors', ch: mode === 'partial' ? 'pa' : 'art' },
+                  mode === 'irreversible'
+                    ? { k: 'AGONIST BOUND', v: fmt.pct(occAofLeft), u: 'of those left', ch: 'flow' }
+                    : { k: 'AGONIST BOUND', v: fmt.pct(occA), u: 'of receptors', ch: 'flow' },
+                  mode === 'irreversible'
+                    ? { k: 'INACTIVATED', v: fmt.pct(occB), u: 'of the pool', ch: 'art' }
+                    : { k: 'BLOCKER BOUND', v: fmt.pct(occB), u: 'of receptors', ch: mode === 'partial' ? 'pa' : 'art' },
                 ]}
               />
             </>

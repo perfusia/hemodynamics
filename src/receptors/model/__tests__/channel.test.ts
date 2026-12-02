@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   RT_F, chlorideCurrent, fadeRatio, gatingTerms, ghk, mgRelief, nernst, nmdaCurrent, nmdaOccupancy, nmdaOpen,
-  nmjOccupancy, occupancyAtTwitch, openProbability, tofCount, tofRatio, trainOfFour, twitch, useDependentBlock,
+  BASE_TIME, nmjOccupancy, occupancyAtTwitch, openProbability, tofCount, tofRatio, trainOfFour, twitch, useDependentBlock,
 } from '../channel'
 
 describe('equilibrium potentials', () => {
@@ -81,20 +81,48 @@ describe('GABA-A gating', () => {
     expect(high).toBeLessThan(1)
   })
 
-  it('reaches the same open probability whether frequency or open time is raised', () => {
+  it('both modulators raise open probability at submaximal GABA', () => {
     const base = { gaba: 1 }
-    const benzo = openProbability({ ...base, freqFold: 3 })
-    const barb = openProbability({ ...base, timeFold: 3 })
-    expect(benzo).toBeCloseTo(barb, 12)
-    expect(benzo).toBeGreaterThan(openProbability(base))
+    expect(openProbability({ ...base, freqFold: 3 })).toBeGreaterThan(openProbability(base))
+    expect(openProbability({ ...base, timeFold: 3 })).toBeGreaterThan(openProbability(base))
   })
 
-  it('separates the two mechanisms in the gating terms even when P_open matches', () => {
+  it('a benzodiazepine has a ceiling: it cannot exceed what saturating GABA already does', () => {
+    // This is the whole clinical point of the section. A benzodiazepine works
+    // by raising GABA's apparent potency, so once GABA saturates there is
+    // nothing left to potentiate and the modulated curve meets the
+    // unmodulated one.
+    const saturating = { gaba: 1000 }
+    const alone = openProbability(saturating)
+    // GABA's own maximum, which no amount of potentiation can pass.
+    const ceiling = BASE_TIME / (1 + BASE_TIME)
+    for (const fold of [2, 3, 10, 100]) {
+      const p = openProbability({ ...saturating, freqFold: fold })
+      expect(p).toBeLessThanOrEqual(ceiling)
+      expect(p - alone).toBeLessThan(1e-3)
+    }
+    // And it is a genuine leftward shift, not a flat curve.
+    expect(openProbability({ gaba: 0.1, freqFold: 3 })).toBeGreaterThan(openProbability({ gaba: 0.1 }) * 2)
+  })
+
+  it('a barbiturate has no such ceiling, because a longer open time lifts the maximum', () => {
+    const saturating = { gaba: 1000 }
+    const alone = openProbability(saturating)
+    expect(openProbability({ ...saturating, timeFold: 3 })).toBeGreaterThan(alone + 0.1)
+    // Monotone in dose, with no bound short of 1.
+    let last = alone
+    for (const fold of [2, 4, 8, 16]) {
+      const p = openProbability({ ...saturating, timeFold: fold })
+      expect(p).toBeGreaterThan(last)
+      last = p
+    }
+  })
+
+  it('separates the two mechanisms in the gating terms', () => {
     const benzo = gatingTerms({ gaba: 1, freqFold: 3 })
     const barb = gatingTerms({ gaba: 1, timeFold: 3 })
     expect(benzo.freq).toBeGreaterThan(barb.freq)
     expect(barb.time).toBeGreaterThan(benzo.time)
-    expect(benzo.freq * benzo.time).toBeCloseTo(barb.freq * barb.time, 12)
   })
 
   it('a benzodiazepine does nothing without GABA, but direct gating opens the channel alone', () => {

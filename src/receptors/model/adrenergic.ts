@@ -5,12 +5,20 @@
  * critical care, plus the arithmetic that turns a receptor profile into a
  * direction of change at the bedside.
  *
- * The activities are ordinal teaching values on a 0 to 1 scale, read from the
- * standard references (Brunton & Knollmann, 2023; Flood et al., 2022). They
- * encode the relative emphasis of each agent across its receptors and the
- * clinically expected direction of effect. They are not affinities, they are
- * not interchangeable between agents on an absolute scale, and they must not
- * be used to compare doses.
+ * The activities are ordinal teaching values on a 0 to 1 scale, informed by the
+ * standard references (Brunton & Knollmann, 2023; Flood et al., 2022) and
+ * chosen to reproduce the clinically expected direction of effect. They encode
+ * the relative emphasis of each agent across its receptors. They are not
+ * affinities, they are not interchangeable between agents on an absolute
+ * scale, and they must not be used to compare doses.
+ *
+ * Each receptor also carries a potency: the fraction of the agent's dose range
+ * at which that receptor reaches half of its maximal activity. This is what
+ * lets a drug change character with dose. Epinephrine's beta receptors are
+ * engaged at a far lower fraction of the range than its alpha-1 receptors, so
+ * raising the infusion walks the profile from beta-dominant to alpha-dominant
+ * rather than scaling every receptor together. Without separate potencies a
+ * dose slider can only make a drug more of what it already was.
  */
 
 export type Receptor = 'a1' | 'a2' | 'b1' | 'b2' | 'd1' | 'v1'
@@ -32,19 +40,35 @@ export const COUPLING: Record<Receptor, { g: 'q' | 's' | 'i'; effect: string }> 
 export interface Agent {
   id: string
   name: string
-  /** Relative activity at each receptor, 0 to 1. Absent means negligible. */
+  /** Maximal relative activity at each receptor, 0 to 1. Absent means negligible. */
   at: Partial<Record<Receptor, number>>
+  /**
+   * Fraction of the dose range at which each receptor reaches half of its
+   * maximal activity. Smaller means engaged earlier. Omitted receptors take
+   * POTENCY_DEFAULT.
+   */
+  p?: Partial<Record<Receptor, number>>
   /** Mechanism note shown beside the agent. */
   note: string
   /** Typical adult infusion range, for orientation only. */
   dose?: string
 }
 
+/**
+ * Default half-activating dose fractions. Beta receptors are engaged at lower
+ * fractions of the range than alpha-1 and V₁ across this class, which is the
+ * general reason a low-dose catecholamine looks like an inotrope and a
+ * high-dose one looks like a vasoconstrictor.
+ */
+export const POTENCY_DEFAULT: Record<Receptor, number> = {
+  a1: 0.4, a2: 0.3, b1: 0.15, b2: 0.15, d1: 0.1, v1: 0.4,
+}
+
 export const AGENTS: Agent[] = [
   {
     id: 'phenylephrine', name: 'Phenylephrine',
     at: { a1: 0.95 },
-    note: 'Selective α₁ agonist. Pure vasoconstriction, so the rise in afterload reflexly slows the heart.',
+    note: 'Selective α₁ agonist, so no direct chronotropy. The rise in afterload reflexly slows the heart.',
     dose: '20 to 200 mcg·min⁻¹',
   },
   {
@@ -56,12 +80,14 @@ export const AGENTS: Agent[] = [
   {
     id: 'epinephrine', name: 'Epinephrine',
     at: { a1: 0.9, b1: 1, b2: 0.8 },
-    note: 'Potent at all three. β effects dominate at low dose, α₁ at high dose, so the dose changes the character of the drug.',
+    p: { b1: 0.08, b2: 0.08, a1: 0.55 },
+    note: 'Potent at all three, but not at the same doses. β effects dominate at low dose, α₁ at high dose, so the dose changes the character of the drug.',
     dose: '0.01 to 0.5 mcg·kg⁻¹·min⁻¹',
   },
   {
     id: 'dopamine', name: 'Dopamine',
     at: { d1: 0.7, b1: 0.7, a1: 0.5 },
+    p: { d1: 0.06, b1: 0.2, a1: 0.6 },
     note: 'Dose-dependent emphasis: dopaminergic, then β₁, then α₁. The overlap between ranges is wide and unpredictable.',
     dose: '2 to 20 mcg·kg⁻¹·min⁻¹',
   },
@@ -112,12 +138,19 @@ export interface Effects {
  */
 export function directEffects(agent: Agent, dose: number): Effects {
   const d = Math.max(0, Math.min(1, dose))
-  const at = (r: Receptor) => (agent.at[r] ?? 0) * d
-  const pde = (PDE_INHIBITION[agent.id] ?? 0) * d
+  const at = (r: Receptor) => {
+    const emax = agent.at[r] ?? 0
+    if (emax === 0) return 0
+    const p = agent.p?.[r] ?? POTENCY_DEFAULT[r]
+    return emax * (d / (d + p))
+  }
+  const pde = (PDE_INHIBITION[agent.id] ?? 0) * (d / (d + 0.2))
   return {
     tone: 1 + 1.0 * at('a1') + 0.85 * at('v1') - 0.45 * at('b2') - 0.3 * at('d1') - 0.45 * pde,
     inotropy: 1 + 0.85 * at('b1') + 0.12 * at('a1') + 0.9 * pde,
-    chronotropy: 1 + 0.6 * at('b1') + 0.25 * at('b2'),
+    // PDE3 inhibition raises rate as well as force; milrinone tachyarrhythmia
+    // is the clinical expression of this term.
+    chronotropy: 1 + 0.6 * at('b1') + 0.25 * at('b2') + 0.35 * pde,
     venous: 1 + 0.5 * at('a1') + 0.4 * at('v1') - 0.3 * pde,
   }
 }
@@ -129,7 +162,12 @@ export function directEffects(agent: Agent, dose: number): Effects {
  * hyperbolic tangent supplies that ceiling.
  */
 export function flowIndex(e: Effects): number {
-  const drive = 1.0 * (e.inotropy - 1) + 0.3 * (e.chronotropy - 1) + 0.6 * (e.venous - 1)
+  const drive =
+    1.0 * (e.inotropy - 1) + 0.3 * (e.chronotropy - 1) + 0.6 * (e.venous - 1)
+    // Afterload opposes ejection. Without this term a pure vasoconstrictor
+    // would appear to raise cardiac output, which is the opposite of what
+    // phenylephrine and vasopressin do.
+    - 0.7 * (e.tone - 1)
   return 1 + 0.45 * Math.tanh(drive)
 }
 

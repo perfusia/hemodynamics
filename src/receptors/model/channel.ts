@@ -60,7 +60,16 @@ export interface GabaParams {
   gaba: number
   /** Hill coefficient for GABA across its two binding sites. */
   hill?: number
-  /** Benzodiazepine effect: multiplies opening frequency. */
+  /**
+   * Benzodiazepine effect: the fold increase in GABA's apparent potency.
+   *
+   * At the single-channel level a benzodiazepine raises the frequency of
+   * openings, and it does so by making a given concentration of GABA act like
+   * a larger one. Applying it to GABA's potency rather than to the output is
+   * what gives the ceiling: at saturating GABA the channel is already opening
+   * as often as GABA can make it, so there is nothing left to potentiate, and
+   * the modulated curve meets the unmodulated one at the top.
+   */
   freqFold?: number
   /** Barbiturate effect: multiplies mean open time. */
   timeFold?: number
@@ -72,10 +81,15 @@ export interface GabaParams {
   direct?: number
 }
 
-/** Fraction of maximal opening frequency produced by GABA occupancy alone. */
+/**
+ * Fraction of maximal opening frequency produced by GABA occupancy alone.
+ *
+ * A benzodiazepine enters here, as a leftward shift of GABA's own curve, so it
+ * cannot raise the maximum.
+ */
 export function gabaDrive(p: GabaParams): number {
   const n = p.hill ?? 1.5
-  const g = Math.max(p.gaba, 0)
+  const g = Math.max(p.gaba, 0) * Math.max(p.freqFold ?? 1, 0)
   if (g === 0) return 0
   const a = Math.pow(g, n)
   return a / (1 + a)
@@ -84,14 +98,20 @@ export function gabaDrive(p: GabaParams): number {
 /**
  * Relative opening frequency and mean open time.
  *
- * Frequency comes from GABA occupancy, scaled by a benzodiazepine, plus any
- * directly gated openings. Mean open time is scaled by a barbiturate.
+ * Frequency comes from GABA occupancy, already potentiated by any
+ * benzodiazepine, plus any directly gated openings. Mean open time is scaled
+ * by a barbiturate, which is why a barbiturate alone can raise the maximum.
+ *
+ * BASE_TIME sets the maximal open probability GABA can reach on its own, near
+ * 0.7, which is the right order for this receptor.
  */
+export const BASE_TIME = 2.4
+
 export function gatingTerms(p: GabaParams): { freq: number; time: number } {
   const direct = Math.min(Math.max(p.direct ?? 0, 0), 1)
   return {
-    freq: gabaDrive(p) * (p.freqFold ?? 1) + direct,
-    time: p.timeFold ?? 1,
+    freq: gabaDrive(p) + direct,
+    time: BASE_TIME * (p.timeFold ?? 1),
   }
 }
 

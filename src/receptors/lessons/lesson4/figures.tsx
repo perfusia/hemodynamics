@@ -34,12 +34,16 @@ export function FigureSynapse() {
   const [logA, setLogA] = useState(0)
   const [density, setDensity] = useState(100)
   const [ptx, setPtx] = useState(false)
+  const [drive, setDrive] = useState(70)
   const [paused, setPaused] = useState(false)
   const sel = TARGETS.find((x) => x.value === target) ?? TARGETS[0]
 
   const occ = occupancy(Math.pow(10, logA), 1)
-  const ss = synapseSteady(occ, density / 100, ptx)
-  const control = synapseSteady(0, 1, false)
+  const ss = synapseSteady(occ, density / 100, ptx, drive / 100)
+  const control = synapseSteady(0, 1, false, drive / 100)
+  // The absolute fall in cAMP is what downstream effectors see, and it is the
+  // quantity that depends on how hard the cyclase was being driven.
+  const campFall = control.camp - ss.camp
 
   return (
     <Figure
@@ -83,13 +87,18 @@ export function FigureSynapse() {
                 name="Receptors" value={density} min={10} max={100} step={1} onChange={setDensity}
                 format={(v) => String(Math.round(v))} unit="% of normal" scale={['10', '55', '100']}
               />
+              <Slider
+                name="Cyclase drive" value={drive} min={5} max={100} step={1} onChange={setDrive}
+                format={(v) => String(Math.round(v))} unit="% of maximal" scale={['quiet', '', 'driven']}
+              />
             </div>
           </div>
           <div className="min-w-0 flex-1 basis-[420px]">
             <Readouts
-              min={118}
+              min={158}
               items={[
-                { k: 'cAMP', v: fmt.pct(ss.camp), u: 'of basal', ch: 'pa' },
+                { k: 'cAMP', v: fmt.pct(ss.campRelative), u: 'of its own resting level', ch: 'pa' },
+                { k: 'cAMP REMOVED', v: fmt.pct(campFall), u: 'of a maximal cyclase', ch: 'pa' },
                 { k: 'Ca²⁺ CURRENT', v: fmt.pct(ss.gCa), u: 'of control', ch: 'ven' },
                 { k: 'RELEASE', v: fmt.pct(ss.pr), u: 'of control', ch: 'ink2' },
                 { k: 'POSTSYNAPTIC Vm', v: `${ss.vm.toFixed(0)}`, u: 'mV', ch: 'art' },
@@ -98,7 +107,9 @@ export function FigureSynapse() {
             <p className="m-0 mt-3 text-[14px] leading-[1.5] text-ink-2">
               At rest the postsynaptic cell sits near {control.vm.toFixed(0)} mV, held depolarized by ongoing transmitter release. Lower
               the receptor density and the same agonist concentration moves it less, which is what tolerance looks like at a single
-              synapse.
+              synapse. The two cAMP readouts answer different questions. The first is the fall relative to this cell's own baseline,
+              which does not depend on cyclase drive at all. The second is how much cAMP was actually removed, and that is what
+              downstream effectors see: drag the cyclase to quiet and the same receptor occupancy removes almost nothing.
             </p>
           </div>
         </div>
@@ -113,7 +124,7 @@ export function FigureSynapse() {
 
 /** Control slope of the ventilatory response, L per min per mmHg. */
 const S0 = 2.5
-/** Control extrapolated x-intercept, mmHg, which approximates the apnoeic threshold. */
+/** Control extrapolated x-intercept, mmHg. An estimate of, not the same as, the apnoeic threshold. */
 const B0 = 37.6
 /**
  * The metabolic hyperbola in minute-ventilation terms. With a carbon dioxide
@@ -124,11 +135,15 @@ const K_MET = 246.6
 
 const PX = Array.from({ length: 141 }, (_, i) => 30 + i * 0.25)
 
+// A sedative-hypnotic flattens the slope by a mechanism of its own, and the
+// penalty it adds grows with the opioid already on board: the combination is
+// supra-additive rather than the sum of two separate insults, which is what
+// Box 4.2 describes.
 function slopeOf(dose: number, benzo: boolean): number {
-  return S0 * (1 - 0.72 * dose) * (benzo ? 0.75 : 1)
+  return S0 * (1 - 0.72 * dose) * (benzo ? 0.75 - 0.15 * dose : 1)
 }
 function thresholdOf(dose: number, benzo: boolean): number {
-  return B0 + 10 * dose + (benzo ? 2 : 0)
+  return B0 + 10 * dose + (benzo ? 2 + 4 * dose : 0)
 }
 
 /**
@@ -183,7 +198,8 @@ export function FigureCO2() {
       caption={
         <>
           Minute ventilation against arterial PCO₂. The control response, in grey, rises with a slope near 2.5 L·min⁻¹·mmHg⁻¹ from an
-          extrapolated intercept near 38 mmHg, which approximates the apnoeic threshold. An opioid both flattens the slope and moves
+          extrapolated intercept near 38 mmHg. That intercept estimates the apnoeic threshold in a sedated patient, but it is an
+            extrapolation beyond the measured data rather than an observed point of apnoea. An opioid both flattens the slope and moves
           that intercept to the right. The curved line is the metabolic hyperbola, the hypercapnia that a given ventilation produces at
           constant carbon dioxide output; the working point is where the two cross. Raising the dose therefore does not simply reduce
           ventilation: it settles the patient at a higher PaCO₂ with ventilation only modestly reduced, which is why a sleepy
@@ -207,13 +223,13 @@ export function FigureCO2() {
               min={190}
               items={[
                 { k: 'SLOPE', v: fmt.d2(slope), u: 'L·min⁻¹·mmHg⁻¹', ch: 'flow' },
-                { k: 'APNOEIC THRESH.', v: fmt.d1(b), u: 'mmHg', ch: 'art' },
+                { k: 'INTERCEPT B', v: fmt.d1(b), u: 'mmHg', ch: 'art' },
                 { k: 'STEADY PaCO₂', v: Number.isFinite(op.p) ? fmt.d1(op.p) : '–', u: 'mmHg', ch: 'art', delta: Number.isFinite(op.p) ? op.p - ctrl.p : undefined, deltaDigits: 1 },
                 { k: 'STEADY V̇E', v: Number.isFinite(op.ve) ? fmt.d1(op.ve) : '–', u: 'L·min⁻¹', ch: 'flow', delta: Number.isFinite(op.ve) ? op.ve - ctrl.ve : undefined, deltaDigits: 1 },
               ]}
             />
             <p className="m-0 text-[14px] leading-[1.5] text-ink-2">
-              Watch the apnoeic threshold rather than the slope. Once it rises above the PaCO₂ you would consider normal, ventilating the
+              Watch the intercept rather than the slope. Once it rises above the PaCO₂ you would consider normal, ventilating the
               patient to that value removes the only remaining stimulus to breathe.
             </p>
           </>
@@ -230,7 +246,7 @@ export function FigureCO2() {
 
               <path d={toPath(doseLine, sx, sy)} stroke={ROLE.antagonist} strokeWidth={2.4} fill="none" />
 
-              {/* Apnoeic thresholds on the axis */}
+              {/* Extrapolated intercepts on the axis */}
               <path d={`M${sx(B0)} ${sy(0)}v7`} stroke={ROLE.ink3} strokeWidth={1.4} />
               <path d={`M${sx(b)} ${sy(0)}v9`} stroke={ROLE.antagonist} strokeWidth={2} />
 

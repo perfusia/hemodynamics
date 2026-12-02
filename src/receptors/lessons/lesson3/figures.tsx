@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import {
-  chlorideCurrent, fadeRatio, gatingTerms, mgRelief, nernst, nmdaCurrent, nmdaOccupancy, nmdaOpen,
+  BASE_TIME, chlorideCurrent, fadeRatio, gatingTerms, mgRelief, nernst, nmdaCurrent, nmdaOccupancy, nmdaOpen,
   nmjOccupancy, occupancyAtTwitch, openProbability, tofCount, tofRatio, trainOfFour, twitch,
 } from '@/receptors/model/channel'
 import { ROLE, useClock, useVisible } from '@/receptors/viz/anim'
@@ -51,7 +51,7 @@ export function FigureGaba() {
   // time and, at high dose, gate the channel without GABA.
   const freqFold = mod === 'benzo' || mod === 'both' ? 1 + 2.6 * dose : 1
   const timeFold = mod === 'barb' || mod === 'both' ? 1 + 2.6 * dose : 1
-  const direct = mod === 'barb' || mod === 'both' ? Math.max(0, dose - 0.55) * 0.9 : 0
+  const direct = mod === 'barb' || mod === 'both' ? Math.max(0, dose - 0.55) * 0.07 : 0
   const params = { gaba, freqFold, timeFold, direct }
   const pOpen = openProbability(params)
   const terms = gatingTerms(params)
@@ -86,11 +86,13 @@ export function FigureGaba() {
             Opening a chloride channel does not inhibit a neuron by itself. What inhibits is the direction of the resulting current,
             which is set by the sign of V<sub>m</sub> − E<sub>Cl</sub> (Eq. 3.2). With a mature chloride gradient, E<sub>Cl</sub> sits
             just below the resting potential, so chloride enters and the membrane is clamped near E<sub>Cl</sub> and away from
-            threshold. Raise intracellular chloride, as in an immature neuron, and the same channel depolarizes. The curves show that a
-            benzodiazepine and a barbiturate reach the same open probability by different routes: one raises opening frequency, the
-            other open duration. The difference appears at the left-hand end: with almost no GABA present the benzodiazepine curve sits at
-            zero, because a pure modulator has nothing to modulate, while the barbiturate curve is already well above it, because at
-            high dose it gates the channel directly. That is the structural reason one drug has a ceiling and the other does not.
+            threshold. Raise intracellular chloride, as in an immature neuron, and the same channel depolarizes. The curves show a
+            benzodiazepine and a barbiturate raising open probability by different routes: one raises opening frequency, the other open
+            duration. Watch both ends of the axis. At the left, with almost no GABA present, the benzodiazepine curve sits at zero
+            because a pure modulator has nothing to modulate, while at high dose the barbiturate is already above it, gating the channel
+            without GABA. At the right the benzodiazepine curve runs into the unmodulated one and stops: raising GABA's apparent potency
+            cannot open the channel more often than saturating GABA already does. The barbiturate has no such limit, because a longer
+            open time raises the maximum itself. That is the structural reason one drug has a ceiling and the other does not.
           </>
         }
       >
@@ -136,7 +138,7 @@ export function FigureGaba() {
                   { k: 'OPEN PROB.', v: fmt.pct(pOpen), u: 'of channels', ch: 'flow' },
                   { k: 'CURRENT', v: hyperpolarizing ? 'inward Cl⁻' : Math.abs(vm - eCl) < 0.5 ? 'none' : 'outward Cl⁻', u: hyperpolarizing ? 'hyperpolarizing' : Math.abs(vm - eCl) < 0.5 ? 'at equilibrium' : 'depolarizing', ch: hyperpolarizing ? 'ven' : 'art' },
                   { k: 'OPENING FREQ.', v: `${fmt.d1(terms.freq)}×`, u: 'relative', ch: 'pa' },
-                  { k: 'MEAN OPEN TIME', v: `${fmt.d1(terms.time)}×`, u: 'relative', ch: 'art' },
+                  { k: 'MEAN OPEN TIME', v: `${fmt.d1(terms.time / BASE_TIME)}×`, u: 'relative', ch: 'art' },
                 ]}
               />
             </>
@@ -160,7 +162,7 @@ export function FigureGaba() {
                   <path d={toPath(curves.none, sx, sy)} stroke={ROLE.ink3} strokeWidth={1.4} strokeDasharray="5 4" fill="none" />
                   <path d={toPath(curves.benzo, sx, sy)} stroke={ROLE.partial} strokeWidth={2.2} fill="none" opacity={mod === 'benzo' || mod === 'both' ? 1 : 0.4} />
                   <path d={toPath(curves.barb, sx, sy)} stroke={ROLE.antagonist} strokeWidth={2.2} fill="none" opacity={mod === 'barb' || mod === 'both' ? 1 : 0.4} />
-                  <text x={sx(-1.9)} y={sy(94)} fontSize={11} fill={ROLE.ink3}>GABA alone</text>
+                  <text x={sx(-0.55)} y={sy(16)} fontSize={11} fill={ROLE.ink3}>GABA alone</text>
                   <text x={sx(0.95)} y={sy(26)} fontSize={11} fill={ROLE.partial} textAnchor="end">benzodiazepine</text>
                   <text x={sx(0.95)} y={sy(12)} fontSize={11} fill={ROLE.antagonist} textAnchor="end">barbiturate</text>
                   {gaba > 0 && (
@@ -220,6 +222,14 @@ export function FigureNmda() {
     return { control: mk(0), drug: mk(ket) }
   }, [glu, gly, mg, ket])
 
+  // Where the current is most inward: the negative-slope region runs from the
+  // left of the plot up to here, so the annotation should not be hard-coded.
+  const peakV = useMemo(() => {
+    let best = iv.control[0]
+    for (const pt of iv.control) if (pt[1] < best[1]) best = pt
+    return best[0]
+  }, [iv])
+
   const span = useMemo(() => {
     const all = [...iv.control, ...iv.drug].map(([, y]) => y)
     const lo = Math.min(...all, 0)
@@ -242,8 +252,8 @@ export function FigureNmda() {
             Current against membrane potential. Three conditions must hold together: glutamate bound, a glycine-site co-agonist bound,
             and the membrane depolarized enough to expel the magnesium ion from the pore (Eq. 3.4). Withdraw any one and the current
             disappears, which is why the receptor reports coincidence rather than transmitter alone. The resulting curve has a region of
-            negative slope conductance: between about −70 and −30 mV, depolarizing the membrane increases inward current, because relief
-            of the block outruns the fall in driving force. Ketamine blocks inside the open pore, so its effect grows where the channel
+            negative slope conductance: up to about −25 mV, where the current peaks, depolarizing the membrane increases inward current,
+            because relief of the block outruns the fall in driving force. Ketamine blocks inside the open pore, so its effect grows where the channel
             is already open and spares quiet synapses.
           </>
         }
@@ -307,8 +317,9 @@ export function FigureNmda() {
                   {ket > 0 && <path d={toPath(iv.drug.map(([v, y]) => [v, y / span]), sx, sy)} stroke={ROLE.antagonist} strokeWidth={2.4} fill="none" />}
                   <circle cx={sx(vm)} cy={sy(nmdaCurrent(p, 1, 0) / span)} r={5.5} fill={ket > 0 ? ROLE.antagonist : ROLE.ion} />
                   <path d={`M${sx(vm)} ${sy(0.25)}V${sy(-1)}`} stroke={ROLE.ink3} strokeWidth={0.9} strokeDasharray="3 3" opacity={0.6} />
-                  <text x={sx(-66)} y={sy(-0.93)} fontSize={11} fill={ROLE.ink3}>negative slope region</text>
-                  <path d={`M${sx(-70)} ${sy(-0.86)}H${sx(-30)}`} stroke={ROLE.ink3} strokeWidth={1} />
+                  <text x={sx(-96)} y={sy(-0.93)} fontSize={11} fill={ROLE.ink3}>negative slope region</text>
+                  <path d={`M${sx(-98)} ${sy(-0.86)}H${sx(peakV)}`} stroke={ROLE.ink3} strokeWidth={1} />
+                  <path d={`M${sx(peakV)} ${sy(-0.82)}V${sy(-0.9)}`} stroke={ROLE.ink3} strokeWidth={1} />
                 </>
               )}
             </Plot>
@@ -382,8 +393,10 @@ export function FigureNmj() {
             the junction by Paton and Waud. Two consequences follow. A single twitch is an insensitive monitor, since it is normal while
             most receptors are already blocked, and recovery of the twitch is not recovery of the junction. Train-of-four fade,
             the lower trace, appears earlier, an effect usually attributed to blockade of the presynaptic receptor that sustains transmitter
-            mobilization. Upregulated extrajunctional receptors enlarge the pool, so a given concentration occupies a smaller fraction
-            and the patient resists non-depolarizing block.
+            mobilization. Upregulated extrajunctional receptors enlarge the pool, which leaves more receptors free in absolute number at
+            any given fraction occupied, so the twitch survives to higher occupancies and more drug is needed to abolish it. Note that
+            the resistance does not come from the blocker occupying a smaller fraction: fractional occupancy is set by concentration and
+            affinity alone, and is the same whatever the receptor density.
           </>
         }
       >
